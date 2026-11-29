@@ -22,7 +22,7 @@ A single host controls a 3x8 grid (rows labeled 1–3 vertically, columns A–H 
 | --- | --- |
 | `src/server.js` | Entry point: creates HTTP server, attaches socket.io, wires routes and game modules. Placeholder for now. |
 | `src/game/grid.js` | Grid constants (rows 1–3, cols A–H) and cell-id helpers (e.g. `C2`). Placeholder. |
-| `src/game/state.js` | In-memory game state: characters, positions, images; validation of host actions. Placeholder. |
+| `src/game/state.js` | In-memory game state: players (name, cell, team, low-res image), keg position, currentTurn, bounded log; validation of host actions incl. player CRUD and D6 rolls. Placeholder. |
 | `src/net/socket.js` | socket.io wiring: connection handling, host election/identification, event handlers, broadcasts to viewers. Placeholder. |
 | `src/import-export/snapshot.js` | Base64 encode/decode of the full game state (including image data URLs); validation on import. Placeholder. |
 | `src/http/routes.js` | Express routes: static file serving, health check, any HTTP endpoints needed for export/import. Placeholder. |
