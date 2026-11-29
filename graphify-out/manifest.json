@@ -12,16 +12,16 @@
     "semantic_hash": "3824c09aca0948ba1dec88e54596bcf9"
   },
   "package.json": {
-    "mtime": 1795969010.7583914,
-    "seen": 1795969057.7958071,
+    "mtime": 1795985838.602945,
+    "seen": 1795986249.462807,
     "ast_hash": "6cd89340b389d9924e3819d883ef99d4",
     "semantic_hash": ""
   },
   "shared/constants.ts": {
-    "mtime": 1795960222.5207803,
-    "seen": 1795969057.7958174,
-    "ast_hash": "3824c09aca0948ba1dec88e54596bcf9",
-    "semantic_hash": "3824c09aca0948ba1dec88e54596bcf9"
+    "mtime": 1795986116.3017435,
+    "seen": 1795986249.4628181,
+    "ast_hash": "d06904b126e7b82f93c4c0082244c0fb",
+    "semantic_hash": ""
   },
   "src/game/grid.ts": {
     "mtime": 1795960222.520895,
@@ -156,9 +156,9 @@
     "semantic_hash": ""
   },
   "TASKS.md": {
-    "mtime": 1795980393.5426154,
-    "seen": 1795983407.2759302,
-    "ast_hash": "4344e7a5a245fa19851be79f3088433d",
+    "mtime": 1795984401.9868968,
+    "seen": 1795986249.4628668,
+    "ast_hash": "55f375b38e69d964cd03ed89652413bb",
     "semantic_hash": ""
   },
   "tasks/01-verify-baseline.md": {
@@ -264,9 +264,9 @@
     "semantic_hash": ""
   },
   "package-lock.json": {
-    "mtime": 1795969010.7573848,
-    "seen": 1795969057.7958796,
-    "ast_hash": "3ae983bfeef6984ac8c05cc8b8bced67",
+    "mtime": 1795985812.857367,
+    "seen": 1795986249.4629827,
+    "ast_hash": "e224473b5b373e0d05f889dbaa3d3553",
     "semantic_hash": ""
   }
 }

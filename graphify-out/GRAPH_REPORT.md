@@ -1,17 +1,17 @@
 # Graph Report - keg-brawl  (2026-11-29)
 
 ## Corpus Check
-- 41 files · ~12,860 words
+- 41 files · ~13,090 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 2 file(s) not represented in the graph (top: (none) 2)
 
 ## Summary
-- 227 nodes · 200 edges · 40 communities (23 shown, 17 thin omitted)
+- 235 nodes · 208 edges · 40 communities (24 shown, 16 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `6e2d3ce6`
+- Built from commit: `c674c030`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -21,6 +21,7 @@
 - compilerOptions
 - Task 01 — Verify baseline tooling
 - keg-brawl — detailed implementation plan (DRAFT for owner review)
+- constants.ts
 - AGENTS.md — keg-brawl (root)
 - keg-brawl
 - client/AGENTS.md
@@ -53,12 +54,12 @@
 2. `keg-brawl — detailed implementation plan` - 12 edges
 3. `compilerOptions` - 11 edges
 4. `AGENTS.md — keg-brawl (root)` - 8 edges
-5. `keg-brawl` - 5 edges
-6. `Task 01 — Verify baseline tooling` - 5 edges
-7. `Task 02 — Shared constants module` - 5 edges
-8. `Task 03 — Grid cell helpers` - 5 edges
-9. `Task 04 — In-memory game state + validation` - 5 edges
-10. `Task 05 — Import/export snapshot encode/decode + validation` - 5 edges
+5. `scripts` - 5 edges
+6. `keg-brawl` - 5 edges
+7. `Task 01 — Verify baseline tooling` - 5 edges
+8. `Task 02 — Shared constants module` - 5 edges
+9. `Task 03 — Grid cell helpers` - 5 edges
+10. `Task 04 — In-memory game state + validation` - 5 edges
 
 ## Surprising Connections (you probably didn't know these)
 - None detected - all connections are within the same source files.
@@ -66,15 +67,15 @@
 ## Import Cycles
 - None detected.
 
-## Communities (40 total, 17 thin omitted)
+## Communities (40 total, 16 thin omitted)
 
 ### Community 0 - "package.json"
-Cohesion: 0.09
-Nodes (28): description, devDependencies, esbuild@^0.28.2, eslint@^10.16.0, react@^19.3.1, react-dom@^19.3.1, @types/express@^5.0.6, @types/node@^26.6.11 (+20 more)
+Cohesion: 0.08
+Nodes (33): dependencies, express@^5.3.0, socket.io@^4.8.4, description, devDependencies, esbuild@^0.28.2, eslint@^10.16.0, react@^19.3.1 (+25 more)
 
 ### Community 1 - "scripts"
-Cohesion: 0.18
-Nodes (10): dependencies, express@^5.3.0, socket.io@^4.8.4, scripts, build, lint, start, typecheck (+2 more)
+Cohesion: 0.40
+Nodes (5): scripts, build, lint, start, typecheck
 
 ### Community 2 - "compilerOptions"
 Cohesion: 0.13
@@ -87,6 +88,10 @@ Nodes (5): Goal, Steps, Stop rule, Task 01 — Verify baseline tooling, Verify
 ### Community 6 - "keg-brawl — detailed implementation plan (DRAFT for owner review)"
 Cohesion: 0.13
 Nodes (14): 10. File-by-file implementation order (after plan approval), 12. Decisions & remaining items (owner-confirmed, Nov 2026), 1. Goals & non-goals, 2. Tech stack (confirmed via web search, Nov 2026), 3. Grid model, 4. State model (in memory, server-side source of truth), 5. Host flow & session key, 6. Character portraits & image handling (+6 more)
+
+### Community 7 - "constants.ts"
+Cohesion: 0.20
+Nodes (9): CELL_ID_PATTERN, EVENTS, GOAL_CELLS, GRID_COLS, GRID_ROWS, LOG_KINDS, LogKind, Team (+1 more)
 
 ### Community 14 - "AGENTS.md — keg-brawl (root)"
 Cohesion: 0.22
@@ -161,15 +166,15 @@ Cohesion: 0.40
 Nodes (4): How to work here — read this first, keg-brawl — agent task list, Rules that apply to every task, Task list (in order)
 
 ## Knowledge Gaps
-- **17 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **16 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `scripts` connect `scripts` to `package.json`?**
-  _High betweenness centrality (0.006) - this node is a cross-community bridge._
+  _High betweenness centrality (0.005) - this node is a cross-community bridge._
 - **Should `package.json` be split into smaller, more focused modules?**
-  _Cohesion score 0.0896551724137931 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.0773109243697479 - nodes in this community are weakly interconnected._
 - **Should `compilerOptions` be split into smaller, more focused modules?**
   _Cohesion score 0.13333333333333333 - nodes in this community are weakly interconnected._
 - **Should `keg-brawl — detailed implementation plan (DRAFT for owner review)` be split into smaller, more focused modules?**
