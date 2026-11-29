@@ -5,7 +5,7 @@ Status: **draft**. No code has been written yet. This document is the source of 
 ## 1. Goals & non-goals
 
 Goals:
-- A very basic online grid game hosted on a free tier (Render), Node 26.
+- A very basic online grid game written in TypeScript, running on Node 26 — deployable three ways: (a) hosted by a service such as Render where the provider serves both website and server, (b) self-hosted by someone who runs the server themselves (e.g. behind port forwarding on their router), or (c) run locally with `node` / served from a static host like GitHub Pages for the client.
 - One host controls the board; any number of viewers watch and stay in sync.
 - Host drags/drops character portraits around the grid with snap-to-grid.
 - Host can upload custom character portraits; stored as low-resolution base64 strings in memory.
@@ -14,25 +14,50 @@ Goals:
 - Host manages players via CRUD: add a player (name + portrait + team), update an existing player's name / portrait / team, and remove a player.
 - Host designates which team's turn it is; that team's borders glow.
 - Host can roll a D6 dice — the server generates the result (authoritative), not the client.
-- An automatically updating log at the bottom of the screen shows every move and every dice roll (and other host actions, see open questions).
-- Full state — including portraits, current turn, and log — exports to a single base64 string that can be copied out and pasted back in (import replaces current state).
-- Session key flow: first person to join after app start enters a session key and becomes host; on refresh, the host is prompted to join as guest or as host and must re-enter their key to resume hosting.
+- An automatically updating log at the bottom of the screen shows **every move and every dice roll** only — player CRUD actions are host-only interest and are not logged for viewers. Bounded to 100 entries.
+- Full state — including portraits, current turn, and the bounded log — exports to a single base64 string that can be copied out and pasted back in. Import creates a **new session from the old**: it replaces current state atomically on success (and leaves state unchanged on failure). The session key is deliberately excluded so the new session starts fresh with its own host.
+- Session key flow: when the client connects and no host is connected, the first person who joins enters a session key (any string they choose) and becomes host; on refresh, the host is prompted to join as guest or as host and must re-enter their key to resume hosting. If the wrong key is entered, they can still join as a guest — never hard-denied.
 
 Non-goals (for now):
 - No database / persistent storage — state lives in memory; base64 import/export is the only persistence mechanism.
 - No accounts, no matchmaking, no scoring rules beyond what's listed above.
-- No build step for the client — plain HTML/CSS/JS served by Express.
+- The browser client is React + TypeScript (bundled with esbuild); no other frameworks or libraries beyond what's listed in §2.
 
 ## 2. Tech stack (confirmed via web search, Nov 2026)
 
 | Piece | Version / notes |
 | --- | --- |
 | Node.js | 26 LTS 'Lithium' (v26.13.1 as of Nov 2026); `engines: >=26` in package.json, `.nvmrc` = 26 |
+| TypeScript | **^6.0.2** — pinned to the 6.x line on purpose: TS 7.x (latest tag 7.0.2) is a Go-native rewrite with no programmatic API and is not supported by `typescript-eslint` yet (peer range `>=4.8.4 <6.1.0`). Revisit when linting support lands. |
 | Express | 5.3.0 — HTTP server + static file serving from `public/` |
-| socket.io | 4.8.4 — realtime sync between host and viewers |
-| Other deps | None. Keep it that way unless this plan is updated first. |
+| socket.io | 4.8.4 — realtime sync between host and viewers (server serves its own client bundle at `/socket.io/socket.io.js`, so no separate npm client dep is needed) |
+| React | 19.3.1 + react-dom 19.3.1 (client UI); @types/react ^19.3.3 for types |
+| esbuild | 0.28.2 — bundles the React client from `client/` into `public/dist/bundle.js` (single dev dependency, no framework build tooling) |
+| ESLint | 10.16.0 + typescript-eslint ^8.74.0 — flat config (`eslint.config.js`); lints both server and client TS |
+| Other deps | None beyond the above. Keep it that way unless this plan is updated first. |
 
-Hosting: Render free web service (Node). Free tier sleeps after inactivity and has no persistent disk — fine, since state is in memory anyway. Websockets work on Render; socket.io handles the upgrade behind their proxy. `PORT` comes from the environment (Render sets it).
+Build/run: `tsc` compiles `src/**/*.ts` → `dist/` (ESM, strict); `node dist/server.js` runs the server. The client is bundled with esbuild into `public/dist/bundle.js` and served by Express as a static asset. No other build tooling (no Vite/webpack/etc.) — keep it minimal.
+
+Hosting: Render free web service (Node) for the hosted mode. Free tier sleeps after inactivity and has no persistent disk — fine, since state is in memory anyway. Websockets work on Render; socket.io handles the upgrade behind their proxy. `PORT` comes from the environment (Render sets it).
+
+### Deployment modes
+
+The app must support three ways of running, all sharing one codebase:
+
+1. **Hosted by a service** (e.g. Render free web service) — the provider serves both the website and the Node server from the same origin. Express serves `public/` statically; socket.io connects same-origin. No client prompt needed.
+2. **Self-hosted** — someone runs the server themselves (not necessarily the host of the game), e.g. behind port forwarding on their router so it's reachable from the internet. The server must bind to `0.0.0.0` by default (configurable via a `HOST` env var) and listen on `PORT` (default 3000 locally; Render sets its own). Port forwarding is a deployment concern, not app code — but binding correctly is required for it to work at all.
+3. **Local / static-hosted client** — the server runs with plain `node dist/server.js` on a local machine (or anywhere else reachable); the browser client can also be served from a static host such as GitHub Pages, in which case it connects to an arbitrary server address instead of same-origin.
+
+### Client connection flow (client is decoupled from its origin)
+
+The React client must work when loaded from anywhere — not just the same origin that serves it:
+
+1. On first load, if the page was **not** served by the server itself (i.e. external hosting like GitHub Pages or a different port), the user is prompted to enter an **IP address / hostname and port** of the server they want to connect to. The entered target is stored in `localStorage` so returning users don't re-enter it every session (with a "change server" option to clear/edit it). *(Confirm this storage behavior — alternative: always prompt on each load.)*
+2. If the page **is** served by the server itself (local `node` run, Render hosting), skip the prompt and connect same-origin automatically.
+3. Once connected to the socket, the normal session flow continues: if no host is currently connected, the first joiner enters a session key and becomes host; otherwise they join as guest (read-only view) — exactly as in §5/§6 below. On refresh, the host is prompted again to join as guest or as host with their key re-entered.
+4. **CORS / cross-origin:** socket.io must allow connections from arbitrary origins when the client is served externally (GitHub Pages → self-hosted server). Proposed: permissive CORS on the socket.io server for this basic game, since anyone with the address can join anyway — flagged as a deliberate tradeoff, not an oversight. *(Confirm or prefer an allowlist via env var.)*
+5. **Mixed-content caveat (important):** GitHub Pages serves HTTPS while a self-hosted server on plain HTTP will be blocked by the browser's mixed-content rules — `wss://` requires TLS, and `ws://` from an HTTPS page is refused. So for external hosting to work over the internet, the self-hosted server needs TLS (e.g. behind Caddy/nginx with a real domain) or the client must be served over plain HTTP too (local runs are fine — both sides are http on localhost). This is a deployment concern; the app itself stays simple and does not bundle TLS. *(Confirm this acceptable limitation, or add a note that self-hosted + GitHub Pages requires HTTPS on the server side.)*
+6. The static client never talks to anything except the socket connection target — no other HTTP calls from the browser (export/import happens over socket events as before).
 
 ## 3. Grid model
 
@@ -69,21 +94,21 @@ Notes:
 - Any number of characters allowed. Multiple characters may share a cell? *(Propose: no — one character per cell, host gets feedback if they drop onto an occupied cell. Keg is exempt and can overlap anything.)*
 - Team assignment is explicit per character and independent of cell position: a red-team portrait may sit in the blue zone and vice versa. The thick border is purely visual — it never affects movement or validation rules.
 - The keg has no team; it renders above all portraits at all times (z-index / draw order).
-- `currentTurn` is host-designated and independent of where characters sit; it drives which team's borders glow (thick border + glow class). Unassigned/null = no glow.
-- The log is bounded (proposed: last 100 entries) so exports stay small enough for the free tier. It is exported with state — see §8.
+- `currentTurn` is host-designated and independent of where characters sit; it drives which team's borders glow (thick border + glow class). Unassigned/null = no glow. It **is exported** with state — a fresh session created from the export restores which team's turn it is.
+- The log is bounded to **100 entries** and contains **moves and dice rolls only** — player CRUD actions are host-only interest and are not logged for viewers. It is exported with state (see import/export section) so a fresh session created from the export shows the same history. *(Confirm this inclusion — alternative: exclude log from exports too.)*
 - `hostSessionKey` lives only in memory on the server. It is never written to disk or included in exports — see §9 for why.
 
 ## 5. Host flow & session key
 
 1. App starts → no host exists yet. First person who connects sees a prompt: enter a **session key** (any string they choose) and become the host. Server stores that key in memory; that socket is marked as host.
 2. If someone else connects while a host session exists, they are guests by default — read-only viewers. *(Open question: should non-hosts be able to claim hosting with a different/new key? Proposed answer: no — only the first joiner becomes host; everyone else is a guest until the host refreshes or disconnects and the session ends.)*
-3. Host refreshes / reconnects → client prompts: **join as guest** or **join as host**. If "host", they must enter their session key again; server validates it against the in-memory key. Correct → resumed host (same socket identity/role). Wrong → rejected with a message and treated as guest (or denied — see open questions).
-4. Host disconnects: proposed behavior is that the host role persists for the session (key still valid on reconnect within the same server process), but if the server restarts or the key is lost, the next joiner becomes a fresh host with a new key. *(Confirm this vs "host must be present at all times".)*
+3. Host refreshes / reconnects → client prompts: **join as guest** or **join as host**. If "host", they must enter their session key again; server validates it against the in-memory key. Correct → resumed host (same socket identity/role). Wrong → rejected with a message and treated as guest — never hard-denied.
+4. Host disconnects: the session **remains in memory** until either (a) the host explicitly starts a new session, or (b) the process is killed / server restarts. The key stays valid on reconnect within that window; if the process dies, the next joiner becomes a fresh host with a new key. *(Open question: what exactly does "start a new session" do — proposed: a host-only action that wipes board/log/turn and broadcasts an empty state; see §11.)*
 5. Guests never see controls; they only receive broadcasts and can copy/paste nothing — export/import UI is host-only.
 
 ## 6. Character portraits & image handling
 
-- Host uploads a portrait (file input in the browser). Client downscales it **before upload** via canvas to low resolution: max dimension ~128px, PNG or JPEG data URL. This keeps memory and base64 strings small enough for the free tier. *(Confirm exact size/format — proposed 128px max dim, JPEG quality ~0.8 if no transparency needed, else PNG.)*
+- Host uploads a portrait (file input in the browser). Client downscales it **before upload** via canvas to low resolution: **max dimension 128px**, JPEG quality ~0.8 if no transparency is needed, otherwise PNG. This keeps memory and base64 strings small enough for the free tier. *(Confirmed by owner — 128px accepted.)*
 - Server validates on receipt: must be a `data:image/*` URL within a size cap (e.g. ≤ 200 KB decoded); rejects anything else. Stores the data URL in memory only.
 - Host manages players via **CRUD**: add a player (name + portrait upload + team assignment), update an existing player's name / portrait / team, and remove a player. *(This supersedes the earlier "swap in/out" wording — resolved by owner.)*
 - Images are part of the export string (see §8).
