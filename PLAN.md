@@ -10,12 +10,12 @@ Goals:
 - Host drags/drops character portraits around the grid with snap-to-grid.
 - Host can upload custom character portraits; stored as low-resolution base64 strings in memory.
 - A neutral "Keg" that moves anywhere (even on top of portraits) and always renders on top.
-- Left half (columns A–D) is the RED zone, right half (E–H) is the BLUE zone — visual convention only; each portrait has an explicit host-assigned team shown by a thick red/blue border, and may be placed anywhere regardless of team.
+- Columns A and H, row 2 (cells **A2** and **H2**) are the **goals** for each team and are coloured to match their team (red for A2, blue for H2). All other cells are white. Each portrait has an explicit host-assigned team shown by a thick red/blue border, and may be placed anywhere regardless of team.
 - Host manages players via CRUD: add a player (name + portrait + team), update an existing player's name / portrait / team, and remove a player.
 - Host designates which team's turn it is; that team's borders glow.
 - Host can roll a D6 dice — the server generates the result (authoritative), not the client.
 - An automatically updating log at the bottom of the screen shows **every move and every dice roll** only — player CRUD actions are host-only interest and are not logged for viewers. Bounded to 100 entries.
-- Full state — including portraits, current turn, and the bounded log — exports to a single base64 string that can be copied out and pasted back in. Import creates a **new session from the old**: it replaces current state atomically on success (and leaves state unchanged on failure). The session key is deliberately excluded so the new session starts fresh with its own host.
+- Full state — including portraits, current turn, and the bounded log — exports to a single base64 string that can be copied out and pasted back in. **Anyone** can export the board (copy the string); only the host can import (paste a string back in to restore a session). Import creates a **new session from the old**: it replaces current state atomically on success (and leaves state unchanged on failure). The session key is deliberately excluded so the new session starts fresh with its own host.
 - Session key flow: when the client connects and no host is connected, the first person who joins enters a session key (any string they choose) and becomes host; on refresh, the host is prompted to join as guest or as host and must re-enter their key to resume hosting. If the wrong key is entered, they can still join as a guest — never hard-denied.
 
 Non-goals (for now):
@@ -64,7 +64,7 @@ The React client must work when loaded from anywhere — not just the same origi
 - Vertical: rows labeled **1, 2, 3** (top to bottom).
 - Horizontal: columns labeled **A–H** (left to right).
 - Cell id format: `<column><row>` — e.g. `C2` = column C, row 2. Total 24 cells.
-- Team zones by column: left half **A–D = RED zone**, right half **E–H = BLUE zone** (4 columns each). Rows are shared across both halves. This is a visual/spatial convention only — characters may be placed anywhere on the grid regardless of team.
+- Cells **A2** and **H2** (row 2, columns A and H) are the **goals** — coloured red and blue respectively. All other cells are white. Characters may be placed anywhere on the grid regardless of team.
 - Each character has an explicit **team assignment** chosen by the host: `red`, `blue`, or unassigned. Assigning a team gives that portrait a thick red or blue border (e.g. 3–4px solid); unassigned portraits get no border. Team is stored on the character and never derived from position — placement and assignment are independent.
 
 ## 4. State model (in memory, server-side source of truth)
@@ -92,7 +92,7 @@ The React client must work when loaded from anywhere — not just the same origi
 
 Notes:
 - Any number of characters allowed. One character per cell — drops onto an occupied cell are rejected with feedback to the host; keg is exempt and can overlap anything. *(Confirmed by owner.)*
-- Team assignment is explicit per character and independent of cell position: a red-team portrait may sit in the blue zone and vice versa. The thick border is purely visual — it never affects movement or validation rules.
+- Team assignment is explicit per character and independent of cell position: the thick border is purely visual — it never affects movement or validation rules.
 - The keg has no team; it renders above all portraits at all times (z-index / draw order).
 - `currentTurn` is host-designated and independent of where characters sit; it drives which team's borders glow (thick border + glow class). Unassigned/null = no glow. It **is exported** with state — a fresh session created from the export restores which team's turn it is.
 - The log is bounded to **100 entries** and contains **moves and dice rolls only** — player CRUD actions are host-only interest and are not logged for viewers. It is exported with state (see import/export section) so a fresh session created from the export shows the same history. *(Confirmed by owner — export as visible.)*
@@ -103,13 +103,13 @@ Notes:
 1. App starts → no host exists yet. First person who connects sees a prompt: enter a **session key** (any string they choose) and become the host. Server stores that key in memory; that socket is marked as host.
 2. If someone else connects while a host session exists, they are guests by default — read-only viewers. *(Open question: should non-hosts be able to claim hosting with a different/new key? Proposed answer: no — only the first joiner becomes host; everyone else is a guest until the host refreshes or disconnects and the session ends.)*
 3. Host refreshes / reconnects → client prompts: **join as guest** or **join as host**. If "host", they must enter their session key again; server validates it against the in-memory key. Correct → resumed host (same socket identity/role). Wrong → rejected with a message and treated as guest — never hard-denied.
-4. Host disconnects: the session **remains in memory** until either (a) the host explicitly starts a new session, or (b) the process is killed / server restarts. The key stays valid on reconnect within that window; if the process dies, the next joiner becomes a fresh host with a new key. *(Open question: what exactly does "start a new session" do — proposed: a host-only action that wipes board/log/turn and broadcasts an empty state; see open questions below.)*
-5. Guests never see controls; they only receive broadcasts and can copy/paste nothing — export/import UI is host-only.
+4. Host disconnects: the session **remains in memory** until either (a) the host explicitly starts a new session, (b) 15 minutes pass without a reconnection (auto-wipe), or (c) the process is killed / server restarts. The key stays valid on reconnect within that window; if the process dies, the next joiner becomes a fresh host with a new key.
+5. Guests never see controls; they can **export** (copy the string) but only the host can **import** (paste a string back in).
 
 ## 6. Character portraits & image handling
 
-- Host uploads a portrait (file input in the browser). Client downscales it **before upload** via canvas to low resolution: **max dimension 128px**, JPEG quality ~0.8 if no transparency is needed, otherwise PNG. This keeps memory and base64 strings small enough for the free tier. *(Confirmed by owner — 128px accepted.)*
-- Server validates on receipt: must be a `data:image/*` URL within a size cap (e.g. ≤ 200 KB decoded); rejects anything else. Stores the data URL in memory only.
+- Host uploads a portrait (file input in the browser, or **paste from clipboard** — e.g. Windows + Shift + S screenshot, then Ctrl+V into the CRUD form). Client downscales it **before upload** via canvas to low resolution: **max dimension 128px**, JPEG quality ~0.8 if no transparency is needed, otherwise PNG. This keeps memory and base64 strings small enough for the free tier. *(Confirmed by owner — 128px accepted.)*
+- Server validates on receipt: must be a `data:image/*` URL; rejects anything else. Stores the data URL in memory only.
 - Host manages players via **CRUD**: add a player (name + portrait upload + team assignment), update an existing player's name / portrait / team, and remove a player. *(This supersedes the earlier "swap in/out" wording — resolved by owner.)*
 - Images are part of the export string (see import/export section).
 
@@ -122,10 +122,10 @@ Notes:
   - `keg:move` { cell } — allowed anywhere, including over portraits
   - `player:add` { label?, image dataURL, cell, team? } / `player:update` { id, label?, image?, team? } / `player:remove` { id } — host only CRUD (name/portrait/team; portrait changes go through the same downscale + validation as uploads)
   - `turn:set` { team } — host only; designates which team's turn it is (team = "red" | "blue" | null to clear). That team's borders glow.
-  - `session:reset` {} — host only; starts a new session by wiping the board and portraits (and keg, currentTurn, and log — full reset of game state) and broadcasting an empty state. The same host identity + key persist; no re-entry needed. *(Assumption flagged in open questions: whether turn/log are also cleared — proposed yes for a true new session.)*
+  - `session:reset` {} — host only; starts a new session by wiping the board and portraits (and keg, currentTurn, and log — full reset of game state) and broadcasting an empty state. The same host identity + key persist; no re-entry needed.
   - `dice:roll` {} — host only; server generates the D6 result (1–6) and appends a log entry. Client never supplies or trusts the result.
   - `state:snapshot` (server → all) — full state broadcast after every accepted mutation, including currentTurn and the updated log tail; viewers re-render from it. Simple and correct at this scale; no delta protocol needed yet.
-  - `export:request` / `import:submit` (host only) — see import/export section
+  - `export:request` (anyone) / `import:submit` (host only) — see import/export section
 - Drag & drop is client-side (HTML5 drag or pointer events + canvas/DOM hit-testing against the grid), but the server remains authoritative: a dropped cell is validated and re-broadcast. Client never applies unvalidated changes as truth.
 - Keg always renders on top regardless of draw order in state.
 - **Log**: every accepted move (character or keg) and every dice roll appends a log entry server-side; the client renders the log at the bottom of the screen, auto-scrolling to the newest entry. Log entries are part of the broadcast snapshot so viewers see identical history. *(Resolved by owner: moves + dice rolls only; CRUD and turn changes are not logged.)*
@@ -133,10 +133,10 @@ Notes:
 
 ## 8. Import / export (single base64 string)
 
-- **Export** (host only): server serializes the full state JSON (characters incl. images, keg position, currentTurn, bounded log — NOT the session key) → UTF-8 → base64. The host copies it out of a plain text area in the UI.
-- **Import** (host only): host pastes a string into a text area; client sends it to the server over socket; server decodes, validates schema + size caps, and replaces current state atomically on success — creating a new session from the old — broadcasting the new snapshot to all viewers. On failure, returns an error message and leaves state unchanged.
+- **Export** (anyone): server serializes the full state JSON (characters incl. images, keg position, currentTurn, bounded log — NOT the session key) → UTF-8 → base64. Any connected user can copy it out of a plain text area in the UI.
+- **Import** (host only): host pastes a string into a text area; client sends it to the server over socket; server decodes, validates schema, and replaces current state atomically on success — creating a new session from the old — broadcasting the new snapshot to all viewers. On failure, returns an error message and leaves state unchanged.
 - The log is exported as visible (the bounded tail of up to 100 entries); it is not padded or reconstructed beyond what's in memory. *(Confirmed by owner.)*
-- Validation: base64 must decode to JSON within a size cap (e.g. ≤ ~1 MB), `version` must be supported, every character's cell and team must be valid, image data URLs must match the expected format/size caps, currentTurn must be "red" | "blue" | null, log entries must have a known kind and bounded length. Anything else → reject with a clear error.
+- Validation: base64 must decode to valid JSON; `version` must be supported; every character's cell and team must be valid; image data URLs must match the expected format; currentTurn must be "red" | "blue" | null; log entries must have a known kind and bounded length. Anything else → reject with a clear error.
 - The session key is deliberately excluded from exports: the export exists to create a **new session** from the old state, and the new session starts with its own host identity — importing does not grant or restore host identity; the host re-enters their key as usual after an import (or if they're already authenticated, nothing changes). *(Confirmed by owner.)*
 
 ## 9. HTTP layer (Express)
@@ -156,9 +156,9 @@ All server code is TypeScript in `src/`, run directly from source via Node's nat
 5. `src/import-export/snapshot.ts` — base64 encode/decode + schema validation (incl. images, turn, log; session key excluded). Pure module.
 6. `src/net/socket.ts` — socket.io wiring: client connection flow (IP/port prompt when external), session key flow, host role, event handlers calling into state.ts, broadcasts to viewers. Permissive CORS; bind 0.0.0.0 by default with `HOST` env override.
 7. `src/http/routes.ts` + `src/server.ts` — Express static serving from `public/` + health check (`GET /healthz`); wire everything together; read `PORT`/`HOST` from env.
-8. `client/` React app: page shell (grid layout 3 rows x 8 cols, left-half red zone / right-half blue zone styling, thick per-character team borders with glow for the active turn's team, keg layer on top), host controls vs guest read-only view, player CRUD panel, dice button, import/export text areas (host only), auto-updating log at the bottom.
+8. `client/` React app: page shell (grid layout 3 rows x 8 cols, all cells white except **A2** (red) and **H2** (blue) as team goals, thick per-character team borders with glow for the active turn's team, keg layer on top), host controls vs guest read-only view, player CRUD panel (file input + **clipboard paste support**), dice button, export text area (anyone can copy) / import text area (host only), auto-updating log at the bottom.
 9. Client logic: rendering from snapshots, drag & drop with snap-to-grid, image downscale before upload (128px max dim), session key prompt flow, player CRUD form handling, dice roll button, export copy-out / import paste-in UI, localStorage server target + "change server" option.
-10. Manual end-to-end test: host join → add player via CRUD (name + portrait + team) → move around grid → keg over portraits → set turn to red/blue and confirm glow → roll D6 and confirm log entry → refresh as host (re-enter key) → guest view sync → export string → clear state → import string → verify identical board, turn, and log.
+10. Manual end-to-end test: host join → add player via CRUD (name + portrait upload **or clipboard paste** + team) → move around grid → keg over portraits → set turn to red/blue and confirm glow → roll D6 and confirm log entry (simple text) → refresh as host (re-enter key) → guest view sync → export string (anyone can copy) → clear state → import string (host only) → verify identical board, turn, and log.
 11. Update README + AGENTS.md files to reflect what was built; remove placeholder TODO comments.
 
 **Build in small steps and test after each step** — see AGENTS.md for the run/test workflow (install → build → start → curl health check / open browser). Do not implement everything at once.
@@ -166,10 +166,10 @@ All server code is TypeScript in `src/`, run directly from source via Node's nat
 ## 12. Decisions & remaining items (owner-confirmed, Nov 2026)
 
 Resolved by owner:
-1. Portraits may be placed in any grid square on either side — zones are visual only.
+1. Portraits may be placed in any grid square. Cells A2 (red) and H2 (blue) are the team goals, coloured to match. All other cells are white.
 2. One character per cell, no stacking; keg exempt and always renders on top.
 3. Session key excluded from exports (export is for creating a new session from the old).
-4. Host disconnect keeps the session in memory until the host starts a new session or the process dies.
+4. Host disconnect keeps the session in memory until the host starts a new session, 15 minutes pass without reconnection, or the process dies.
 5. Wrong key → join as guest, never hard-denied.
 6. Image downscale: max dimension 128px (JPEG q0.8 if no transparency needed, else PNG).
 7. Guests never see the export string; their view is read-only.
@@ -178,10 +178,11 @@ Resolved by owner:
 10. Client connection flow: entered server IP/port stored in localStorage for returning users (with "change server" option).
 11. CORS permissive — anyone with the client can connect; deliberate and confirmed.
 12. Mixed content: HTTPS page cannot open ws:// to a plain-HTTP self-hosted server — documented as an honest limitation; local runs fine, external hosting requires TLS on the server side (see deployment section). The app does not bundle TLS.
-13. Export/import UI is host-only text areas: copy out of one, paste into another to restore a session. Transport over socket events.
-14. Start a new session wipes the board and portraits — proposed full reset (board, keg, currentTurn, log); same host identity + key persist. *(Confirm this interpretation or adjust.)*
+13. Export is available to **anyone** (copy the string); import is **host-only** (paste a string back in to restore a session). Transport over socket events.
+14. Start a new session wipes the board and portraits — **full reset** (board, keg, currentTurn, log); same host identity + key persist. *(Confirmed by owner.)*
 15. Future agents must be able to run and test their work: see AGENTS.md for how to install/build/run/test, and build in small steps with testing after each step.
+16. Image paste from clipboard: users can paste screenshots (e.g. Windows + Shift + S) directly into the CRUD form via Ctrl+V. No separate file picker is required. *(Confirmed by owner.)*
+17. Session timeout: if the host disconnects and does not reconnect within **15 minutes**, the session is automatically wiped. The app assumes the host will rejoin and enter their code; this timeout prevents zombie sessions from holding a board hostage indefinitely. *(Confirmed by owner.)*
 
 Remaining minor items (non-blocking, confirm at implementation time):
-- Whether `session:reset` also clears currentTurn + log (proposed yes — see #14 above).
-- Anything else the owner wants changed before handoff.
+- None.
