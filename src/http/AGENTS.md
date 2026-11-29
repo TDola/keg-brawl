@@ -2,6 +2,8 @@
 
 Owns HTTP concerns only. Static files are served from `public/`; realtime sync goes through socket.io (see `src/net/`).
 
-- `routes.js` — health check, any export/import endpoints needed by the client UI. Placeholder for now.
+- `routes.ts` — static file serving from public/ + health check (GET /healthz). Thin handlers delegating to game/import-export modules. Export/import happens over socket events, not HTTP endpoints. Placeholder for now.
 
 Rules: keep route handlers thin — delegate to `game/` and `import-export/` modules. Do not put game logic here.
+
+Run & test after each change: see the root AGENTS.md run/test workflow (npm install → npm run build → npm start; npm run lint must pass). Build in small steps and test — do not batch untested changes.

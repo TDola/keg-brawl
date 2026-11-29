@@ -52,11 +52,11 @@ The app must support three ways of running, all sharing one codebase:
 
 The React client must work when loaded from anywhere — not just the same origin that serves it:
 
-1. On first load, if the page was **not** served by the server itself (i.e. external hosting like GitHub Pages or a different port), the user is prompted to enter an **IP address / hostname and port** of the server they want to connect to. The entered target is stored in `localStorage` so returning users don't re-enter it every session (with a "change server" option to clear/edit it). *(Confirm this storage behavior — alternative: always prompt on each load.)*
+1. On first load, if the page was **not** served by the server itself (i.e. external hosting like GitHub Pages or a different port), the user is prompted to enter an **IP address / hostname and port** of the server they want to connect to. The entered target is stored in `localStorage` so returning users don't re-enter it every session (with a "change server" option to clear/edit it). *(Confirmed by owner.)*
 2. If the page **is** served by the server itself (local `node` run, Render hosting), skip the prompt and connect same-origin automatically.
 3. Once connected to the socket, the normal session flow continues: if no host is currently connected, the first joiner enters a session key and becomes host; otherwise they join as guest (read-only view) — exactly as in the host flow section below. On refresh, the host is prompted again to join as guest or as host with their key re-entered.
-4. **CORS / cross-origin:** socket.io must allow connections from arbitrary origins when the client is served externally (GitHub Pages → self-hosted server). Proposed: permissive CORS on the socket.io server for this basic game, since anyone with the address can join anyway — flagged as a deliberate tradeoff, not an oversight. *(Confirm or prefer an allowlist via env var.)*
-5. **Mixed-content caveat (important):** GitHub Pages serves HTTPS while a self-hosted server on plain HTTP will be blocked by the browser's mixed-content rules — `wss://` requires TLS, and `ws://` from an HTTPS page is refused. So for external hosting to work over the internet, the self-hosted server needs TLS (e.g. behind Caddy/nginx with a real domain) or the client must be served over plain HTTP too (local runs are fine — both sides are http on localhost). This is a deployment concern; the app itself stays simple and does not bundle TLS. *(Confirm this acceptable limitation, or add a note that self-hosted + GitHub Pages requires HTTPS on the server side.)*
+4. **CORS / cross-origin:** socket.io must allow connections from arbitrary origins when the client is served externally (GitHub Pages → self-hosted server). Permissive CORS on the socket.io server — anyone with the client can connect; this is deliberate and confirmed by owner, not an oversight.
+5. **Mixed content — decision:** yes, an HTTPS page (GitHub Pages) cannot open insecure `ws://` connections to a plain-HTTP self-hosted server; browsers refuse them regardless of what the app does. The appropriate handling is honest documentation + deployment guidance, not code that pretends otherwise: **local runs are fine** (both sides http on localhost — no mixed content), and for external hosting over the internet the self-hosted server must be served over HTTPS with a real domain/TLS (e.g. behind Caddy or nginx with Let's Encrypt) so `wss://` works. The app itself stays simple and does not bundle TLS — that is a deployment concern, documented in README and AGENTS.md.
 6. The static client never talks to anything except the socket connection target — no other HTTP calls from the browser (export/import happens over socket events as before).
 
 ## 3. Grid model
@@ -91,11 +91,11 @@ The React client must work when loaded from anywhere — not just the same origi
 ```
 
 Notes:
-- Any number of characters allowed. Multiple characters may share a cell? *(Propose: no — one character per cell, host gets feedback if they drop onto an occupied cell. Keg is exempt and can overlap anything.)*
+- Any number of characters allowed. One character per cell — drops onto an occupied cell are rejected with feedback to the host; keg is exempt and can overlap anything. *(Confirmed by owner.)*
 - Team assignment is explicit per character and independent of cell position: a red-team portrait may sit in the blue zone and vice versa. The thick border is purely visual — it never affects movement or validation rules.
 - The keg has no team; it renders above all portraits at all times (z-index / draw order).
 - `currentTurn` is host-designated and independent of where characters sit; it drives which team's borders glow (thick border + glow class). Unassigned/null = no glow. It **is exported** with state — a fresh session created from the export restores which team's turn it is.
-- The log is bounded to **100 entries** and contains **moves and dice rolls only** — player CRUD actions are host-only interest and are not logged for viewers. It is exported with state (see import/export section) so a fresh session created from the export shows the same history. *(Confirm this inclusion — alternative: exclude log from exports too.)*
+- The log is bounded to **100 entries** and contains **moves and dice rolls only** — player CRUD actions are host-only interest and are not logged for viewers. It is exported with state (see import/export section) so a fresh session created from the export shows the same history. *(Confirmed by owner — export as visible.)*
 - `hostSessionKey` lives only in memory on the server. It is never written to disk or included in exports — see the import/export section for why.
 
 ## 5. Host flow & session key
@@ -115,15 +115,14 @@ Notes:
 
 ## 7. Interactions & sync model
 
-- All mutations go through socket events from the host only, validated server-side in `src/game/state.js` before being applied or broadcast. Viewers send nothing that mutates state.
-- Events (names to be finalized in `shared/constants.js`):
+- All mutations go through socket events from the host only, validated server-side in `src/game/state.ts` before being applied or broadcast. Viewers send nothing that mutates state.
+- Events (names to be finalized in `shared/constants.ts`):
   - `host:join` / session key entry → host role granted
   - `character:move` { id, cell } — snap to grid; reject occupied cells (unless keg)
   - `keg:move` { cell } — allowed anywhere, including over portraits
-  - `character:add` { label?, image dataURL, cell, team? } / `character:replaceImage` { id, image } / `character:remove` { id }
-  - `character:setTeam` { id, team } — host only; sets/clears the thick red/blue border (team = "red" | "blue" | null)
   - `player:add` { label?, image dataURL, cell, team? } / `player:update` { id, label?, image?, team? } / `player:remove` { id } — host only CRUD (name/portrait/team; portrait changes go through the same downscale + validation as uploads)
   - `turn:set` { team } — host only; designates which team's turn it is (team = "red" | "blue" | null to clear). That team's borders glow.
+  - `session:reset` {} — host only; starts a new session by wiping the board and portraits (and keg, currentTurn, and log — full reset of game state) and broadcasting an empty state. The same host identity + key persist; no re-entry needed. *(Assumption flagged in open questions: whether turn/log are also cleared — proposed yes for a true new session.)*
   - `dice:roll` {} — host only; server generates the D6 result (1–6) and appends a log entry. Client never supplies or trusts the result.
   - `state:snapshot` (server → all) — full state broadcast after every accepted mutation, including currentTurn and the updated log tail; viewers re-render from it. Simple and correct at this scale; no delta protocol needed yet.
   - `export:request` / `import:submit` (host only) — see import/export section
@@ -134,40 +133,55 @@ Notes:
 
 ## 8. Import / export (single base64 string)
 
-- **Export** (host only): server serializes the full state JSON (characters incl. images, keg position, currentTurn, bounded log — NOT the session key) → UTF-8 → base64. Host copies it out of a text box in the UI.
-- **Import** (host only): host pastes a string into the UI; client sends it to the server over socket; server decodes, validates schema + size caps, and replaces current state atomically on success; broadcasts new snapshot to all viewers. On failure, returns an error message and leaves state unchanged.
+- **Export** (host only): server serializes the full state JSON (characters incl. images, keg position, currentTurn, bounded log — NOT the session key) → UTF-8 → base64. The host copies it out of a plain text area in the UI.
+- **Import** (host only): host pastes a string into a text area; client sends it to the server over socket; server decodes, validates schema + size caps, and replaces current state atomically on success — creating a new session from the old — broadcasting the new snapshot to all viewers. On failure, returns an error message and leaves state unchanged.
+- The log is exported as visible (the bounded tail of up to 100 entries); it is not padded or reconstructed beyond what's in memory. *(Confirmed by owner.)*
 - Validation: base64 must decode to JSON within a size cap (e.g. ≤ ~1 MB), `version` must be supported, every character's cell and team must be valid, image data URLs must match the expected format/size caps, currentTurn must be "red" | "blue" | null, log entries must have a known kind and bounded length. Anything else → reject with a clear error.
-- The session key is deliberately excluded from exports: importing state does not grant or restore host identity; the host re-enters their key as usual after an import (or if they're already authenticated, nothing changes). *(Confirm this exclusion — alternative: include it so a fresh server can be resumed exactly. Flagging because including secrets in a copyable string is risky.)*
+- The session key is deliberately excluded from exports: the export exists to create a **new session** from the old state, and the new session starts with its own host identity — importing does not grant or restore host identity; the host re-enters their key as usual after an import (or if they're already authenticated, nothing changes). *(Confirmed by owner.)*
 
 ## 9. HTTP layer (Express)
 
 - Serves `public/` static files.
 - Health check route (e.g. `GET /healthz` → 200 JSON) for Render's health checks and uptime monitoring.
-- No other REST endpoints needed — export/import happens over socket events to keep a single channel and avoid duplicating logic in two places. *(Confirm this vs exposing HTTP POST endpoints; either works, but one path is simpler.)*
+- No other REST endpoints needed — export/import happens over socket events (host-only text areas in the UI) to keep a single channel and avoid duplicating logic in two places. *(Confirmed by owner.)*
 
 ## 10. File-by-file implementation order (after plan approval)
 
-1. `shared/constants.js` — grid labels, cell id format, event names.
-2. `src/game/grid.js` — pure constants + cell helpers (parse/validate cell ids; left/right zone labels for display only).
-3. `src/game/state.js` — in-memory state (characters incl. team + images, keg, currentTurn, bounded log), validation of host actions, D6 roll generation, snapshot serialization. Pure module, no I/O.
-4. `src/import-export/snapshot.js` — base64 encode/decode + schema validation. Pure module.
-5. `src/net/socket.js` — socket.io wiring: session key flow, host role, event handlers calling into state.js, broadcasts to viewers.
-6. `src/http/routes.js` + `src/server.js` — Express static serving + health check; wire everything together; read `PORT` from env.
-7. `public/index.html` + `css/style.css` — grid layout (3 rows x 8 cols), left-half red zone / right-half blue zone styling, thick per-character team borders with glow for the active turn's team, keg layer on top, host controls vs guest view, player CRUD panel, dice button, import/export panel, auto-updating log at the bottom.
-8. `public/js/client.js` — rendering from snapshots (incl. glowing active-turn borders and the bottom log), drag & drop with snap-to-grid, image downscale before upload, session key prompt flow, player CRUD form handling, dice roll button, export copy-out / import paste-in UI.
-9. Manual end-to-end test: host join → add player via CRUD (name + portrait + team) → move around grid → keg over portraits → set turn to red/blue and confirm glow → roll D6 and confirm log entry → refresh as host (re-enter key) → guest view sync → export string → clear state → import string → verify identical board, turn, and log.
-10. Update README + AGENTS.md files to reflect what was built; remove placeholder TODO comments.
+All server code is TypeScript in `src/` compiled with `tsc` to `dist/`; the client is React + TypeScript in `client/` bundled with esbuild into `public/dist/bundle.js`. Shared constants live in `shared/constants.ts` and are imported by both sides.
 
-## 12. Open questions for the owner (please answer before implementation)
+1. Tooling: `package.json` scripts (`build`, `start`, `lint`), `tsconfig.json` (server, strict ESM), `eslint.config.js` (flat config + typescript-eslint), client tsconfig/bundling via esbuild.
+2. `shared/constants.ts` — grid labels, cell id format, event names.
+3. `src/game/grid.ts` — pure constants + cell helpers (parse/validate cell ids; left/right zone labels for display only).
+4. `src/game/state.ts` — in-memory state (players incl. team + images, keg, currentTurn, bounded log of moves + dice rolls), validation of host actions, D6 roll generation, snapshot serialization. Pure module, no I/O.
+5. `src/import-export/snapshot.ts` — base64 encode/decode + schema validation (incl. images, turn, log; session key excluded). Pure module.
+6. `src/net/socket.ts` — socket.io wiring: client connection flow (IP/port prompt when external), session key flow, host role, event handlers calling into state.ts, broadcasts to viewers. Permissive CORS; bind 0.0.0.0 by default with `HOST` env override.
+7. `src/http/routes.ts` + `src/server.ts` — Express static serving from `public/` + health check (`GET /healthz`); wire everything together; read `PORT`/`HOST` from env.
+8. `client/` React app: page shell (grid layout 3 rows x 8 cols, left-half red zone / right-half blue zone styling, thick per-character team borders with glow for the active turn's team, keg layer on top), host controls vs guest read-only view, player CRUD panel, dice button, import/export text areas (host only), auto-updating log at the bottom.
+9. Client logic: rendering from snapshots, drag & drop with snap-to-grid, image downscale before upload (128px max dim), session key prompt flow, player CRUD form handling, dice roll button, export copy-out / import paste-in UI, localStorage server target + "change server" option.
+10. Manual end-to-end test: host join → add player via CRUD (name + portrait + team) → move around grid → keg over portraits → set turn to red/blue and confirm glow → roll D6 and confirm log entry → refresh as host (re-enter key) → guest view sync → export string → clear state → import string → verify identical board, turn, and log.
+11. Update README + AGENTS.md files to reflect what was built; remove placeholder TODO comments.
 
-Resolved by owner (Nov 2026): explicit per-character team with thick border; one character per cell, no stacking (keg exempt — it can overlap anything and always renders on top); session key excluded from exports because export is for creating a new session from the old; host disconnect keeps the session in memory until the host starts a new session or the process dies; wrong key → join as guest (never hard-denied); 128px max dimension accepted; guests never see the export string and their view is read-only; log contains moves + dice rolls only, capped at 100 entries; currentTurn IS exported with state.
+**Build in small steps and test after each step** — see AGENTS.md for the run/test workflow (install → build → start → curl health check / open browser). Do not implement everything at once.
 
-Still open:
-1. May a portrait be placed on the opposite half from its assigned team (e.g. red in blue zone)? Proposed yes — zones are visual only. Confirm?
-2. What does "start a new session" do exactly? Proposed: host-only action that wipes board/log/turn and broadcasts an empty state; the same host identity + key persist (no re-entry needed). Confirm or adjust?
-3. Should the bounded log be exported with state (my proposal, so a fresh session shows history) — confirm? Alternative: exclude it too.
-4. Client connection flow: store the entered server IP/port in `localStorage` for returning users (with "change server" option) vs always prompt on each load? Proposed localStorage. Confirm?
-5. CORS: permissive cross-origin socket connections when the client is served externally (GitHub Pages → self-hosted server) — confirm this tradeoff, or prefer an allowlist via env var?
-6. Mixed content: GitHub Pages (HTTPS) cannot connect to a plain-HTTP self-hosted server — acceptable limitation, or do you want the plan to require TLS on the self-hosted side for external hosting? Confirm?
-7. Export/import over socket events only (my proposal) vs also exposing HTTP endpoints?
-8. Anything else before I hand this to the implementing agent?
+## 12. Decisions & remaining items (owner-confirmed, Nov 2026)
+
+Resolved by owner:
+1. Portraits may be placed in any grid square on either side — zones are visual only.
+2. One character per cell, no stacking; keg exempt and always renders on top.
+3. Session key excluded from exports (export is for creating a new session from the old).
+4. Host disconnect keeps the session in memory until the host starts a new session or the process dies.
+5. Wrong key → join as guest, never hard-denied.
+6. Image downscale: max dimension 128px (JPEG q0.8 if no transparency needed, else PNG).
+7. Guests never see the export string; their view is read-only.
+8. Log contains moves + dice rolls only, capped at 100 entries; CRUD and turn changes are not logged.
+9. currentTurn IS exported with state (and so is the bounded log — as visible).
+10. Client connection flow: entered server IP/port stored in localStorage for returning users (with "change server" option).
+11. CORS permissive — anyone with the client can connect; deliberate and confirmed.
+12. Mixed content: HTTPS page cannot open ws:// to a plain-HTTP self-hosted server — documented as an honest limitation; local runs fine, external hosting requires TLS on the server side (see deployment section). The app does not bundle TLS.
+13. Export/import UI is host-only text areas: copy out of one, paste into another to restore a session. Transport over socket events.
+14. Start a new session wipes the board and portraits — proposed full reset (board, keg, currentTurn, log); same host identity + key persist. *(Confirm this interpretation or adjust.)*
+15. Future agents must be able to run and test their work: see AGENTS.md for how to install/build/run/test, and build in small steps with testing after each step.
+
+Remaining minor items (non-blocking, confirm at implementation time):
+- Whether `session:reset` also clears currentTurn + log (proposed yes — see #14 above).
+- Anything else the owner wants changed before handoff.
