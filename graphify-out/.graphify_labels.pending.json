@@ -1,7 +1,7 @@
 {
   "0": "package.json",
   "1": "devDependencies",
-  "2": "dependencies",
+  "2": "compilerOptions",
   "3": "scripts",
   "4": "App.tsx",
   "5": "main.tsx",
@@ -22,5 +22,6 @@
   "20": "game/AGENTS.md",
   "21": "http/AGENTS.md",
   "22": "import-export/AGENTS.md",
-  "23": "net/AGENTS.md"
+  "23": "net/AGENTS.md",
+  "24": "compilerOptions"
 }

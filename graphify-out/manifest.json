@@ -12,10 +12,10 @@
     "semantic_hash": "3824c09aca0948ba1dec88e54596bcf9"
   },
   "package.json": {
-    "mtime": 1795928843.8582428,
-    "seen": 1795958626.809942,
-    "ast_hash": "62c937d759cd998509578efc6cadd836",
-    "semantic_hash": "62c937d759cd998509578efc6cadd836"
+    "mtime": 1795962332.147292,
+    "seen": 1795968002.266863,
+    "ast_hash": "6cd89340b389d9924e3819d883ef99d4",
+    "semantic_hash": ""
   },
   "shared/constants.ts": {
     "mtime": 1795928328.9322646,
@@ -60,27 +60,27 @@
     "semantic_hash": "3824c09aca0948ba1dec88e54596bcf9"
   },
   "AGENTS.md": {
-    "mtime": 1795932244.4296172,
-    "seen": 1795958748.443743,
-    "ast_hash": "ff84eed2c08492210256a8d3b3981bb0",
+    "mtime": 1795963887.316289,
+    "seen": 1795968002.26687,
+    "ast_hash": "5a6a3e7e532285c9779bc514060c8053",
     "semantic_hash": ""
   },
   "PLAN.md": {
-    "mtime": 1795934397.0808423,
-    "seen": 1795958748.443744,
-    "ast_hash": "9f3e65049fd8de34190b6e65838a966a",
+    "mtime": 1795966006.1733057,
+    "seen": 1795968002.266871,
+    "ast_hash": "7d031ee267ff9a12decc878811ed5be9",
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1795932720.1105938,
-    "seen": 1795958748.4437451,
-    "ast_hash": "05628c467be59987a8661ccebc97aebb",
+    "mtime": 1795965732.161036,
+    "seen": 1795968002.266871,
+    "ast_hash": "f80717ea61e103ef89ea28318257c292",
     "semantic_hash": ""
   },
   "client/AGENTS.md": {
-    "mtime": 1795932033.1795645,
-    "seen": 1795958748.443746,
-    "ast_hash": "bcf077a38a3a78f12ec70c00c3fae398",
+    "mtime": 1795964412.8783631,
+    "seen": 1795968002.2668722,
+    "ast_hash": "5678d8615b25d3231e58e08f592ca53a",
     "semantic_hash": ""
   },
   "public/AGENTS.md": {
@@ -102,9 +102,9 @@
     "semantic_hash": ""
   },
   "src/AGENTS.md": {
-    "mtime": 1795931281.7119775,
-    "seen": 1795958748.443748,
-    "ast_hash": "35eb5bd03c016369bc18b426fe139d03",
+    "mtime": 1795964412.8770971,
+    "seen": 1795968002.2668748,
+    "ast_hash": "cfa7c6a3c4b5f6d199f6d2ee37ddf2b4",
     "semantic_hash": ""
   },
   "src/game/AGENTS.md": {
@@ -129,6 +129,24 @@
     "mtime": 1795932905.269362,
     "seen": 1795958748.44375,
     "ast_hash": "73b29132f0413107f01fb04c3ea4c682",
+    "semantic_hash": ""
+  },
+  "client/tsconfig.json": {
+    "mtime": 1795962594.1826208,
+    "seen": 1795968002.266861,
+    "ast_hash": "85c96f9247876e6621d39b96e5bf19e4",
+    "semantic_hash": ""
+  },
+  "eslint.config.js": {
+    "mtime": 1795962653.8031957,
+    "seen": 1795968002.2668622,
+    "ast_hash": "291c84f935db5b9074d6fb3c39241e58",
+    "semantic_hash": ""
+  },
+  "tsconfig.json": {
+    "mtime": 1795962594.1810124,
+    "seen": 1795968002.266869,
+    "ast_hash": "1b1ccd98ecb4c64aad2bbcd9526384a3",
     "semantic_hash": ""
   }
 }
