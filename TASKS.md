@@ -1,0 +1,38 @@
+# keg-brawl — agent task list
+
+This is a series of small, cohesive tasks for building the project from `PLAN.md` (finalized). Each task lives in its own file under `tasks/` so an agent with limited context can load only what it needs.
+
+## How to work here — read this first
+
+1. **Pick ONE task** — the first unchecked one below, or the one you were assigned. Do not pick several at once.
+2. Read that task file and `AGENTS.md` (root) before touching anything. `PLAN.md` is the source of truth for behavior; read the sections it references rather than guessing.
+3. **Do only that one task.** When you are done — or blocked — mark the task `[x]` in this file, then **STOP**. Do not start the next task. The next agent picks up from where you left off.
+4. If a step cannot be verified in your environment (e.g. no browser), say so explicitly and hand it to the owner or next agent — never claim something works that you did not verify.
+5. **Never add dependencies** beyond PLAN.md §2 without updating `PLAN.md` first and getting explicit approval.
+6. Run/test per AGENTS.md: `npm install` → `npm run build` → `npm start` → curl `/healthz` / open the app in a browser if available; `npm run typecheck` and `npm run lint` must pass before you call a step done.
+7. If you get stuck, stop and report rather than pushing forward with broken code.
+
+## Task list (in order)
+
+- [ ] **Task 01** — Verify baseline tooling: `tasks/01-verify-baseline.md`
+- [ ] **Task 02** — Shared constants module: `tasks/02-shared-constants.md`
+- [ ] **Task 03** — Grid cell helpers: `tasks/03-grid-helpers.md`
+- [ ] **Task 04** — In-memory game state + validation: `tasks/04-game-state.md`
+- [ ] **Task 05** — Import/export snapshot encode/decode + validation: `tasks/05-snapshot-codec.md`
+- [ ] **Task 06** — Socket.io wiring (session key flow, host role, events): `tasks/06-socket-wiring.md`
+- [ ] **Task 07** — Express routes + server entry point: `tasks/07-http-server.md`
+- [ ] **Task 08** — Client shell (index.html, CSS, grid layout): `tasks/08-client-shell.md`
+- [ ] **Task 09** — Client socket wiring + session key prompt flow: `tasks/09-client-session-flow.md`
+- [ ] **Task 10** — Client grid rendering + drag & drop snap-to-grid: `tasks/10-client-drag-drop.md`
+- [ ] **Task 11** — Client player CRUD panel + image downscale: `tasks/11-client-crud-panel.md`
+- [ ] **Task 12** — Client turn control, dice button, log (+ session reset): `tasks/12-client-turn-dice-log.md`
+- [ ] **Task 13** — Client export/import UI: `tasks/13-client-export-import.md`
+- [ ] **Task 14** — Manual end-to-end test checklist: `tasks/14-e2e-test.md`
+- [ ] **Task 15** — Docs + cleanup (README, AGENTS.md files, remove TODO placeholders): `tasks/15-docs-cleanup.md`
+
+## Rules that apply to every task
+
+- One task at a time; stop after it is done or blocked. Do not continue to the next task.
+- Server code runs directly from source via Node 26's native TypeScript support — no build step, relative imports must include the explicit `.ts` extension, only erasable syntax (no enums/namespaces), use `import type` for type-only imports. See AGENTS.md "Native TypeScript".
+- The client is bundled with esbuild into `public/dist/bundle.js` — never edit that file by hand; keep JSX in the client only.
+- All mutations go through the server and are validated there; viewers are read-only. Never let client input bypass this.

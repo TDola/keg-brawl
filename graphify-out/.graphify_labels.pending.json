@@ -1,8 +1,8 @@
 {
   "0": "package.json",
-  "1": "dependencies",
+  "1": "scripts",
   "2": "compilerOptions",
-  "3": "scripts",
+  "3": "Task 01 — Verify baseline tooling",
   "4": "App.tsx",
   "5": "main.tsx",
   "6": "keg-brawl — detailed implementation plan (DRAFT for owner review)",
@@ -23,5 +23,20 @@
   "21": "http/AGENTS.md",
   "22": "import-export/AGENTS.md",
   "23": "net/AGENTS.md",
-  "24": "compilerOptions"
+  "24": "compilerOptions",
+  "25": "Task 02 — Shared constants module",
+  "26": "Task 03 — Grid cell helpers",
+  "27": "Task 04 — In-memory game state + validation",
+  "28": "Task 05 — Import/export snapshot encode/decode + validation",
+  "29": "Task 06 — Socket.io wiring (session key flow, host role, events)",
+  "30": "Task 07 — Express routes + server entry point",
+  "31": "Task 08 — Client shell (index.html, CSS, grid layout)",
+  "32": "Task 09 — Client socket wiring + session key prompt flow",
+  "33": "Task 10 — Client grid rendering + drag & drop snap-to-grid",
+  "34": "Task 11 — Client player CRUD panel + image downscale",
+  "35": "Task 12 — Client turn control, dice button, log (+ session reset)",
+  "36": "Task 13 — Client export/import UI",
+  "37": "Task 14 — Manual end-to-end test checklist",
+  "38": "Task 15 — Docs + cleanup",
+  "39": "keg-brawl — agent task list"
 }
