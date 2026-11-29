@@ -1,0 +1,12 @@
+{
+  "name": "keg-brawl",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A very basic online grid game with host-controlled state and base64 import/export.",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "start": "node src/server.js"
+  }
+}
