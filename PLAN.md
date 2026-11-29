@@ -1,6 +1,6 @@
 # keg-brawl — detailed implementation plan (DRAFT for owner review)
 
-Status: **draft**. No code has been written yet. This document is the source of truth for what gets built and in what order. Do not implement until the owner signs off.
+Status: **approved**. Owner has signed off. Next agent is authorized to begin implementing.
 
 ## 1. Goals & non-goals
 
