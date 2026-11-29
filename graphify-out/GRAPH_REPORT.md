@@ -1,23 +1,23 @@
 # Graph Report - keg-brawl  (2026-11-29)
 
 ## Corpus Check
-- 24 files · ~7,177 words
+- 25 files · ~7,188 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 3 file(s) not represented in the graph (top: (none) 2, .css 1)
+- Unclassified: 2 file(s) not represented in the graph (top: (none) 2)
 
 ## Summary
-- 131 nodes · 108 edges · 25 communities (8 shown, 17 thin omitted)
+- 131 nodes · 120 edges · 25 communities (8 shown, 17 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `6e80e184`
+- Built from commit: `23279bb0`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - package.json
-- devDependencies
+- dependencies
 - compilerOptions
 - scripts
 - keg-brawl — detailed implementation plan (DRAFT for owner review)
@@ -40,10 +40,10 @@
 4. `AGENTS.md — keg-brawl (root)` - 7 edges
 5. `scripts` - 5 edges
 6. `keg-brawl` - 5 edges
-7. `2. Tech stack (confirmed via web search, Nov 2026)` - 3 edges
-8. `engines` - 2 edges
-9. `typescript-eslint` - 2 edges
-10. `TODO: placeholder — see PLAN.md and AGENTS.md before implementing` - 1 edges
+7. `typescript-eslint` - 3 edges
+8. `2. Tech stack (confirmed via web search, Nov 2026)` - 3 edges
+9. `engines` - 2 edges
+10. `express@^5.3.0` - 2 edges
 
 ## Surprising Connections (you probably didn't know these)
 - None detected - all connections are within the same source files.
@@ -54,12 +54,12 @@
 ## Communities (25 total, 17 thin omitted)
 
 ### Community 0 - "package.json"
-Cohesion: 0.08
-Nodes (22): dependencies, express, socket.io, description, engines, node, name, private (+14 more)
+Cohesion: 0.09
+Nodes (28): description, devDependencies, esbuild@^0.28.2, eslint@^10.16.0, react@^19.3.1, react-dom@^19.3.1, @types/express@^5.0.6, @types/node@^26.6.11 (+20 more)
 
-### Community 1 - "devDependencies"
-Cohesion: 0.18
-Nodes (11): devDependencies, esbuild, eslint, react, react-dom, @types/express, @types/node, @types/react (+3 more)
+### Community 1 - "dependencies"
+Cohesion: 0.40
+Nodes (5): dependencies, express@^5.3.0, socket.io@^4.8.4, express, socket.io
 
 ### Community 2 - "compilerOptions"
 Cohesion: 0.13
@@ -86,21 +86,15 @@ Cohesion: 0.15
 Nodes (12): compilerOptions, allowImportingTsExtensions, erasableSyntaxOnly, module, moduleResolution, noEmit, skipLibCheck, strict (+4 more)
 
 ## Knowledge Gaps
-- **11 isolated node(s):** `express`, `socket.io`, `@types/express`, `@types/node`, `@types/react` (+6 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 117 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **17 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `devDependencies` connect `devDependencies` to `package.json`?**
-  _High betweenness centrality (0.040) - this node is a cross-community bridge._
-- **What connects `express`, `socket.io`, `@types/express` to the rest of the system?**
-  _11 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `package.json` be split into smaller, more focused modules?**
-  _Cohesion score 0.08333333333333333 - nodes in this community are weakly interconnected._
 - **Why does `scripts` connect `scripts` to `package.json`?**
   _High betweenness centrality (0.017) - this node is a cross-community bridge._
+- **Should `package.json` be split into smaller, more focused modules?**
+  _Cohesion score 0.0896551724137931 - nodes in this community are weakly interconnected._
 - **Should `compilerOptions` be split into smaller, more focused modules?**
   _Cohesion score 0.13333333333333333 - nodes in this community are weakly interconnected._
 - **Should `keg-brawl — detailed implementation plan (DRAFT for owner review)` be split into smaller, more focused modules?**

@@ -1,6 +1,6 @@
 {
   "0": "package.json",
-  "1": "devDependencies",
+  "1": "dependencies",
   "2": "compilerOptions",
   "3": "scripts",
   "4": "App.tsx",
