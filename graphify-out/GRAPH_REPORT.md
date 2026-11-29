@@ -1,17 +1,17 @@
 # Graph Report - keg-brawl  (2026-11-29)
 
 ## Corpus Check
-- 41 files · ~13,090 words
+- 41 files · ~13,374 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 2 file(s) not represented in the graph (top: (none) 2)
 
 ## Summary
-- 235 nodes · 208 edges · 40 communities (24 shown, 16 thin omitted)
+- 241 nodes · 220 edges · 39 communities (24 shown, 15 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `c674c030`
+- Built from commit: `eb94fb7d`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -56,10 +56,10 @@
 4. `AGENTS.md — keg-brawl (root)` - 8 edges
 5. `scripts` - 5 edges
 6. `keg-brawl` - 5 edges
-7. `Task 01 — Verify baseline tooling` - 5 edges
-8. `Task 02 — Shared constants module` - 5 edges
-9. `Task 03 — Grid cell helpers` - 5 edges
-10. `Task 04 — In-memory game state + validation` - 5 edges
+7. `Task 02 — Shared constants module` - 5 edges
+8. `Task 03 — Grid cell helpers` - 5 edges
+9. `Task 04 — In-memory game state + validation` - 5 edges
+10. `Task 05 — Import/export snapshot encode/decode + validation` - 5 edges
 
 ## Surprising Connections (you probably didn't know these)
 - None detected - all connections are within the same source files.
@@ -67,7 +67,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (40 total, 16 thin omitted)
+## Communities (39 total, 15 thin omitted)
 
 ### Community 0 - "package.json"
 Cohesion: 0.08
@@ -90,8 +90,8 @@ Cohesion: 0.13
 Nodes (14): 10. File-by-file implementation order (after plan approval), 12. Decisions & remaining items (owner-confirmed, Nov 2026), 1. Goals & non-goals, 2. Tech stack (confirmed via web search, Nov 2026), 3. Grid model, 4. State model (in memory, server-side source of truth), 5. Host flow & session key, 6. Character portraits & image handling (+6 more)
 
 ### Community 7 - "constants.ts"
-Cohesion: 0.20
-Nodes (9): CELL_ID_PATTERN, EVENTS, GOAL_CELLS, GRID_COLS, GRID_ROWS, LOG_KINDS, LogKind, Team (+1 more)
+Cohesion: 0.14
+Nodes (16): CELL_ID_PATTERN, EVENTS, GOAL_CELLS, GRID_COLS, GRID_ROWS, LOG_KINDS, LogKind, Team (+8 more)
 
 ### Community 14 - "AGENTS.md — keg-brawl (root)"
 Cohesion: 0.22
@@ -166,7 +166,7 @@ Cohesion: 0.40
 Nodes (4): How to work here — read this first, keg-brawl — agent task list, Rules that apply to every task, Task list (in order)
 
 ## Knowledge Gaps
-- **16 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **15 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
@@ -179,3 +179,5 @@ _Questions this graph is uniquely positioned to answer:_
   _Cohesion score 0.13333333333333333 - nodes in this community are weakly interconnected._
 - **Should `keg-brawl — detailed implementation plan (DRAFT for owner review)` be split into smaller, more focused modules?**
   _Cohesion score 0.13333333333333333 - nodes in this community are weakly interconnected._
+- **Should `constants.ts` be split into smaller, more focused modules?**
+  _Cohesion score 0.1437908496732026 - nodes in this community are weakly interconnected._

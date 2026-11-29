@@ -16,7 +16,7 @@ This is a series of small, cohesive tasks for building the project from `PLAN.md
 
 - [x] **Task 01** — Verify baseline tooling: `tasks/01-verify-baseline.md`
 - [x] **Task 02** — Shared constants module: `tasks/02-shared-constants.md`
-- [ ] **Task 03** — Grid cell helpers: `tasks/03-grid-helpers.md`
+- [x] **Task 03** — Grid cell helpers: `tasks/03-grid-helpers.md`
 - [ ] **Task 04** — In-memory game state + validation: `tasks/04-game-state.md`
 - [ ] **Task 05** — Import/export snapshot encode/decode + validation: `tasks/05-snapshot-codec.md`
 - [ ] **Task 06** — Socket.io wiring (session key flow, host role, events): `tasks/06-socket-wiring.md`
