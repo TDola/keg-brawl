@@ -15,12 +15,13 @@ A single host controls a 3x8 grid (rows labeled 1–3 vertically, columns A–H 
 5. Node 26 is required (see `.nvmrc` and `package.json` engines). Do not downgrade or use features requiring newer majors without updating the plan.
 6. Keep files small and single-purpose. One module per concern; see folder map below.
 7. When you add a feature, update this file (or the relevant subfolder AGENTS.md) if it changes how agents should work in that area.
+8. **You must run and test your work before calling it done** — see the Run & test workflow below. Never claim something works that you did not verify; if a check cannot be performed in your environment, say so explicitly and hand it to the owner or next agent instead of pretending it passed.
 
 ## Folder map
 
 | Path | Purpose |
 | --- | --- |
-| `src/server.ts` | Entry point: creates HTTP server, attaches socket.io, wires routes and game modules. Compiled to `dist/server.js` by tsc. Placeholder for now. |
+| `src/server.ts` | Entry point: creates HTTP server, attaches socket.io, wires routes and game modules. Runs directly from source via Node's native TypeScript support — no build step. Placeholder for now. |
 | `src/game/grid.ts` | Grid constants (rows 1–3, cols A–H) and cell-id helpers (e.g. `C2`). Pure module, no I/O. Placeholder. |
 | `src/game/state.ts` | In-memory game state: players (name, cell, team, low-res image), keg position, currentTurn, bounded log of moves + dice rolls; validation of host actions incl. player CRUD and D6 rolls. Pure module, no I/O. Placeholder. |
 | `src/net/socket.ts` | socket.io wiring: client connection flow (IP/port prompt when external), session key flow, host role, event handlers calling into state.ts, broadcasts to viewers. Permissive CORS; bind 0.0.0.0 by default with `HOST` env override. Placeholder. |
@@ -33,19 +34,30 @@ A single host controls a 3x8 grid (rows labeled 1–3 vertically, columns A–H 
 
 ## Run & test workflow (required — do not skip)
 
-You must be able to **run and see what you are building** before calling a step done. Build in small steps and test after each one:
+**You must be able to run and see what you are building before calling a step done. This is mandatory, not optional.** Build in small steps and test after each one:
 
-1. `npm install` — installs dependencies from package.json (Express, socket.io, React + dev tooling). Requires Node 26+ (see `.nvmrc` / engines).
-2. `npm run build` — compiles server TS with tsc into `dist/` and bundles the client with esbuild into `public/dist/bundle.js`. If this fails, fix it before doing anything else.
-3. `npm start` — runs the server (default port 3000; Render sets its own `PORT`). The app is then available at `http://localhost:3000`.
+1. `npm install` — installs dependencies from package.json (Express + socket.io at runtime; React/esbuild/TypeScript/ESLint as dev tooling). Requires Node 26+ (see `.nvmrc` / engines). If this fails, fix it before doing anything else.
+2. `npm run build` — bundles the client with esbuild into `public/dist/bundle.js`. The server needs **no** build step: Node 26 runs TypeScript directly (see Native TypeScript below). If this fails, fix it before doing anything else.
+3. `npm start` — runs the server from source at `http://localhost:3000` (default port; Render sets its own `PORT`). The app is then available in a browser or via curl.
 4. Verify by actually running it:
    - `curl http://localhost:3000/healthz` should return a 200 JSON health response (once implemented — until then, expect connection refused; that's expected pre-implementation).
-   - Open the app in a browser at `http://localhost:3000` and check what you built visually if possible. If no browser is available to you, say so explicitly rather than claiming it works — use curl/node scripts for HTTP checks instead.
-5. Test each change against the manual end-to-end checklist in PLAN.md §10 (host join → CRUD → move → keg over portraits → turn glow → dice roll + log entry → refresh as host with key re-entry → guest sync → export/import round trip).
+   - Open the app in a browser at `http://localhost:3000` and check what you built visually if possible. **If no browser is available to you, say so explicitly** rather than claiming it works — use curl/node scripts for HTTP checks instead (e.g. fetch `/healthz`, fetch `/index.html`, confirm the bundle loads).
+   - If something can't be verified in your environment (e.g. visual browser check), state that plainly and hand the verification to the owner or next agent instead of pretending it passed.
+5. `npm run typecheck` — runs `tsc --noEmit` for both server/shared and client code; must pass before you call a step done. Fix errors, don't suppress them without approval.
 6. `npm run lint` — must pass before you call a step done. Fix lint errors, don't suppress them without approval.
-7. If something can't be verified in your environment (e.g. visual browser check), state that plainly and hand the verification to the owner or next agent instead of pretending it passed.
+7. Test each change against the manual end-to-end checklist in PLAN.md §10 (host join → CRUD → move → keg over portraits → turn glow → dice roll + log entry → refresh as host with key re-entry → guest sync → export/import round trip).
 
 **Small steps:** implement one planned step at a time, run/test after each, then move on. Do not batch multiple untested changes together. If you get stuck, stop and report rather than pushing forward with broken code.
+
+## Native TypeScript (Node 26) — how server code must be written
+
+The server runs directly from `src/**/*.ts` via Node's built-in type stripping — there is no compile step and no `dist/` output for the server. Consequences:
+
+- Relative imports in server code **must include the explicit file extension**, e.g. `import { ... } from './game/state.ts'` (not `'./game/state'`). Node requires it at runtime; tsc typechecks it via `allowImportingTsExtensions`.
+- Only **erasable TypeScript syntax** is allowed: no enums, namespaces with runtime code, parameter properties, or import aliases — these need JavaScript code generation and will crash at startup (`ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX`). `tsc --noEmit` enforces this via `erasableSyntaxOnly`; keep it on.
+- Use `import type { ... } from '...'` for type-only imports — plain value imports of types crash at runtime (`verbatimModuleSyntax` is on and will flag them).
+- The client is **not** run by Node: it stays bundled with esbuild into `public/dist/bundle.js`, which Express serves as a static asset. Keep JSX in the client only — Node's type stripping does not support `.tsx` files. Never import client code from server code.
+- Shared constants live in `shared/constants.ts` and are imported by both sides; keep them dependency-free, erasable-syntax-only, and free of runtime imports (no Node or DOM APIs) so they work on both platforms.
 
 ## How to work here
 

@@ -5,10 +5,11 @@ A very basic online grid game written in TypeScript. A single host controls a 3x
 ## Stack (planned, confirmed Nov 2026)
 
 - Node.js 26 LTS 'Lithium' (v26.13.1 as of Nov 2026)
-- TypeScript ^6.0.2 — pinned to 6.x because TS 7.x lacks a programmatic API and is not supported by `typescript-eslint` yet
+- Node 26 runs the server directly from TypeScript source via built-in type stripping (no compile step, no `dist/` output) — relative imports must include the explicit `.ts` extension and only erasable syntax is allowed
+- TypeScript ^6.0.2 — pinned to 6.x because TS 7.x lacks a programmatic API and is not supported by `typescript-eslint` yet; used for typechecking (`tsc --noEmit`) and linting, not for building the server
 - Express 5.3.0 (HTTP server + static file serving from `public/`)
 - socket.io 4.8.4 (realtime sync between host and viewers; the server serves its own client bundle, so no separate npm client dep)
-- React 19.3.1 + react-dom 19.3.1 (browser UI), bundled with esbuild 0.28.2 into `public/dist/bundle.js`
+- React 19.3.1 + react-dom 19.3.1 (browser UI; devDependencies — bundled at build time, never imported by the server), bundled with esbuild 0.28.2 into `public/dist/bundle.js`
 - ESLint 10.16.0 + typescript-eslint ^8.74.0 (flat config) for linting
 - No other runtime dependencies — keep it that way unless PLAN.md is updated first
 
@@ -16,9 +17,21 @@ A very basic online grid game written in TypeScript. A single host controls a 3x
 
 1. **Hosted by a service** (e.g. Render free web service) — provider serves both website and server from the same origin; Express serves `public/` statically, socket.io connects same-origin. No client prompt needed.
 2. **Self-hosted** — someone runs the server themselves (not necessarily the game host), e.g. behind port forwarding on their router. The server binds to 0.0.0.0 by default (`HOST` env override) and listens on `PORT` (default 3000 locally; Render sets its own). Port forwarding is a deployment concern — binding correctly is required for it to work at all.
-3. **Local / static-hosted client** — server runs with plain `node dist/server.js`; the browser client can also be served from a static host such as GitHub Pages, in which case anyone accessing it is first prompted to enter an IP address and port of the server they want to connect to (stored in localStorage for returning users).
+3. **Local / static-hosted client** — server runs with plain `node src/server.ts`; the browser client can also be served from a static host such as GitHub Pages, in which case anyone accessing it is first prompted to enter an IP address and port of the server they want to connect to (stored in localStorage for returning users).
 
 **Mixed-content caveat:** an HTTPS page (e.g. GitHub Pages) cannot open `ws://` connections to a plain-HTTP self-hosted server — browsers refuse them regardless of app code. Local runs are fine (both sides http on localhost); for external hosting over the internet, the self-hosted server must be served over HTTPS with a real domain/TLS (e.g. behind Caddy or nginx with Let's Encrypt) so `wss://` works. The app does not bundle TLS — that is a deployment concern.
+
+## Run & test
+
+```sh
+npm install        # requires Node 26+ (see .nvmrc / engines)
+npm run build      # bundles the client into public/dist/bundle.js (server needs no build step)
+npm start          # runs the server from source at http://localhost:3000
+npm run typecheck  # tsc --noEmit for server/shared and client code
+npm run lint       # eslint .
+```
+
+Verify by actually running it — see `AGENTS.md` for the full required workflow (curl /healthz, browser check if available, explicit fallback when not). Never claim something works that you did not verify.
 
 ## Status
 

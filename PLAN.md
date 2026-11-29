@@ -28,15 +28,15 @@ Non-goals (for now):
 | Piece | Version / notes |
 | --- | --- |
 | Node.js | 26 LTS 'Lithium' (v26.13.1 as of Nov 2026); `engines: >=26` in package.json, `.nvmrc` = 26 |
-| TypeScript | **^6.0.2** — pinned to the 6.x line on purpose: TS 7.x (latest tag 7.0.2) is a Go-native rewrite with no programmatic API and is not supported by `typescript-eslint` yet (peer range `>=4.8.4 <6.1.0`). Revisit when linting support lands. |
+| TypeScript | **^6.0.2** — pinned to the 6.x line on purpose: TS 7.x (latest tag 7.0.2) is a Go-native rewrite with no programmatic API and is not supported by `typescript-eslint` yet (peer range `>=4.8.4 <6.1.0`). Revisit when linting support lands. Used for typechecking (`tsc --noEmit`, strict) and linting only — the server does NOT need it to run: Node 26 executes TypeScript directly via built-in type stripping (stable since v25.2/v24.12). |
 | Express | 5.3.0 — HTTP server + static file serving from `public/` |
 | socket.io | 4.8.4 — realtime sync between host and viewers (server serves its own client bundle at `/socket.io/socket.io.js`, so no separate npm client dep is needed) |
-| React | 19.3.1 + react-dom 19.3.1 (client UI); @types/react ^19.3.3 for types |
+| React | 19.3.1 + react-dom 19.3.1 (client UI, devDependencies — bundled at build time by esbuild and never imported by the server); @types/react ^19.3.3 + @types/react-dom ^19.3.0 for types |
 | esbuild | 0.28.2 — bundles the React client from `client/` into `public/dist/bundle.js` (single dev dependency, no framework build tooling) |
 | ESLint | 10.16.0 + typescript-eslint ^8.74.0 — flat config (`eslint.config.js`); lints both server and client TS |
 | Other deps | None beyond the above. Keep it that way unless this plan is updated first. |
 
-Build/run: `tsc` compiles `src/**/*.ts` → `dist/` (ESM, strict); `node dist/server.js` runs the server. The client is bundled with esbuild into `public/dist/bundle.js` and served by Express as a static asset. No other build tooling (no Vite/webpack/etc.) — keep it minimal.
+Build/run: **the server runs directly from source** via Node's native TypeScript support — `node src/server.ts`, no compile step and no `dist/` output (Node 26 type stripping; relative imports must include the explicit `.ts` extension and only erasable syntax is allowed). The client is bundled with esbuild into `public/dist/bundle.js` and served by Express as a static asset. No other build tooling (no Vite/webpack/etc.) — keep it minimal.
 
 Hosting: Render free web service (Node) for the hosted mode. Free tier sleeps after inactivity and has no persistent disk — fine, since state is in memory anyway. Websockets work on Render; socket.io handles the upgrade behind their proxy. `PORT` comes from the environment (Render sets it).
 
@@ -46,7 +46,7 @@ The app must support three ways of running, all sharing one codebase:
 
 1. **Hosted by a service** (e.g. Render free web service) — the provider serves both the website and the Node server from the same origin. Express serves `public/` statically; socket.io connects same-origin. No client prompt needed.
 2. **Self-hosted** — someone runs the server themselves (not necessarily the host of the game), e.g. behind port forwarding on their router so it's reachable from the internet. The server must bind to `0.0.0.0` by default (configurable via a `HOST` env var) and listen on `PORT` (default 3000 locally; Render sets its own). Port forwarding is a deployment concern, not app code — but binding correctly is required for it to work at all.
-3. **Local / static-hosted client** — the server runs with plain `node dist/server.js` on a local machine (or anywhere else reachable); the browser client can also be served from a static host such as GitHub Pages, in which case it connects to an arbitrary server address instead of same-origin.
+3. **Local / static-hosted client** — the server runs with plain `node src/server.ts` on a local machine (or anywhere else reachable); the browser client can also be served from a static host such as GitHub Pages, in which case it connects to an arbitrary server address instead of same-origin.
 
 ### Client connection flow (client is decoupled from its origin)
 
@@ -147,9 +147,9 @@ Notes:
 
 ## 10. File-by-file implementation order (after plan approval)
 
-All server code is TypeScript in `src/` compiled with `tsc` to `dist/`; the client is React + TypeScript in `client/` bundled with esbuild into `public/dist/bundle.js`. Shared constants live in `shared/constants.ts` and are imported by both sides.
+All server code is TypeScript in `src/`, run directly from source via Node's native TypeScript support (no compile step); the client is React + TypeScript in `client/` bundled with esbuild into `public/dist/bundle.js`. Shared constants live in `shared/constants.ts` and are imported by both sides.
 
-1. Tooling: `package.json` scripts (`build`, `start`, `lint`), `tsconfig.json` (server, strict ESM), `eslint.config.js` (flat config + typescript-eslint), client tsconfig/bundling via esbuild.
+1. Tooling: `package.json` scripts (`start` runs `node src/server.ts` directly; `build` bundles the client only; `typecheck` runs `tsc --noEmit` for server and client; `lint`), root `tsconfig.json` + `client/tsconfig.json` (strict, erasable-syntax-only, verbatimModuleSyntax), `eslint.config.js` (flat config + typescript-eslint).
 2. `shared/constants.ts` — grid labels, cell id format, event names.
 3. `src/game/grid.ts` — pure constants + cell helpers (parse/validate cell ids; left/right zone labels for display only).
 4. `src/game/state.ts` — in-memory state (players incl. team + images, keg, currentTurn, bounded log of moves + dice rolls), validation of host actions, D6 roll generation, snapshot serialization. Pure module, no I/O.
