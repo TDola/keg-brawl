@@ -1,6 +1,6 @@
-# keg-brawl — detailed implementation plan (DRAFT for owner review)
+# keg-brawl — detailed implementation plan
 
-Status: **approved**. Owner has signed off. Next agent is authorized to begin implementing.
+Status: **finalized**. All questions resolved; no outstanding items remain. Next agent is authorized to begin implementing.
 
 ## 1. Goals & non-goals
 
@@ -65,6 +65,7 @@ The React client must work when loaded from anywhere — not just the same origi
 - Horizontal: columns labeled **A–H** (left to right).
 - Cell id format: `<column><row>` — e.g. `C2` = column C, row 2. Total 24 cells.
 - Cells **A2** and **H2** (row 2, columns A and H) are the **goals** — coloured red and blue respectively. All other cells are white. Characters may be placed anywhere on the grid regardless of team.
+- Fixed decorative "+1" markers are drawn on the grid (red in column B, rows 1–3; blue in column G, rows 1–3) for roleplay purposes only — they carry no game logic: no scoring, validation, or effects. They are part of the static grid rendering, not state.
 - Each character has an explicit **team assignment** chosen by the host: `red`, `blue`, or unassigned. Assigning a team gives that portrait a thick red or blue border (e.g. 3–4px solid); unassigned portraits get no border. Team is stored on the character and never derived from position — placement and assignment are independent.
 
 ## 4. State model (in memory, server-side source of truth)
@@ -101,9 +102,9 @@ Notes:
 ## 5. Host flow & session key
 
 1. App starts → no host exists yet. First person who connects sees a prompt: enter a **session key** (any string they choose) and become the host. Server stores that key in memory; that socket is marked as host.
-2. If someone else connects while a host session exists, they are guests by default — read-only viewers. *(Open question: should non-hosts be able to claim hosting with a different/new key? Proposed answer: no — only the first joiner becomes host; everyone else is a guest until the host refreshes or disconnects and the session ends.)*
+2. If someone else connects while a host session exists, they are guests by default — read-only viewers. Guests can never claim hosting with a different/new key: only the first joiner becomes host. On refresh, a guest is prompted again to join as guest or enter the host key; since they don't know it, they cannot take over and remain guests until the session ends (host disconnect + 15-minute timeout, or the host explicitly starts a new session). A server hosts a single session at a time — no one can start a new one while an old session is live.
 3. Host refreshes / reconnects → client prompts: **join as guest** or **join as host**. If "host", they must enter their session key again; server validates it against the in-memory key. Correct → resumed host (same socket identity/role). Wrong → rejected with a message and treated as guest — never hard-denied.
-4. Host disconnects: the session **remains in memory** until either (a) the host explicitly starts a new session, (b) 15 minutes pass without a reconnection (auto-wipe), or (c) the process is killed / server restarts. The key stays valid on reconnect within that window; if the process dies, the next joiner becomes a fresh host with a new key.
+4. Host disconnects: the session **remains in memory** until either (a) the host explicitly starts a new session, (b) 15 minutes pass without a reconnection (auto-wipe), or (c) the process is killed / server restarts. The key stays valid on reconnect within that window; if the process dies, the next joiner becomes a fresh host with a new key. Only the host can start a new session — guests cannot, and no one else can claim hosting while the old session lives.
 5. Guests never see controls; they can **export** (copy the string) but only the host can **import** (paste a string back in).
 
 ## 6. Character portraits & image handling
@@ -183,6 +184,7 @@ Resolved by owner:
 15. Future agents must be able to run and test their work: see AGENTS.md for how to install/build/run/test, and build in small steps with testing after each step.
 16. Image paste from clipboard: users can paste screenshots (e.g. Windows + Shift + S) directly into the CRUD form via Ctrl+V. No separate file picker is required. *(Confirmed by owner.)*
 17. Session timeout: if the host disconnects and does not reconnect within **15 minutes**, the session is automatically wiped. The app assumes the host will rejoin and enter their code; this timeout prevents zombie sessions from holding a board hostage indefinitely. *(Confirmed by owner.)*
+18. Guests cannot claim hosting with a different/new key — only the first joiner becomes host. On refresh, guests are prompted again to join as guest or enter the host key; without it they remain guests and cannot take over. A server hosts a single session at a time: no one can start a new session until the old one ends (host-initiated reset) or times out after 15 minutes of the host being missing. *(Confirmed by owner.)*
+19. The "+1" markers in column B (red) and column G (blue) are fixed decorative drawings on the grid for roleplay purposes — not game logic, no scoring/validation/effects; they are part of the static grid rendering, not state. *(Confirmed by owner.)*
 
-Remaining minor items (non-blocking, confirm at implementation time):
-- None.
+Remaining minor items: none — all questions resolved; plan is finalized.

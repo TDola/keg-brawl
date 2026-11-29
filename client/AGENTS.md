@@ -5,6 +5,8 @@ The browser UI. Source lives here; the built bundle is written to `public/dist/b
 - `src/main.tsx` — entry point: mounts the React app, connects socket.io (same-origin when served by the server itself; otherwise prompts for IP + port and stores it in localStorage), renders from server snapshots. Placeholder.
 - `src/App.tsx` — top-level component: grid rendering area (3 rows x 8 cols), thick per-character team borders with glow for the active turn's team, keg layer on top, host controls vs guest read-only view, player CRUD panel, dice button, import/export text areas (host only), auto-updating log at the bottom. Placeholder.
 
+Visual reference: `samples/` (repo root) holds two rough sample images of the grid — see the "Visual reference" section in the root AGENTS.md. They are illustrative only; PLAN.md is authoritative for behavior. The "+1" markers are fixed decorative drawings on the grid for roleplay purposes — no game logic (no scoring/validation/effects). Anything else beyond the plan (e.g. portraits overflowing cells) needs owner confirmation before implementation.
+
 Rules:
 - Viewers must never be able to mutate state from the client — all mutations go through the server and are validated there. The client renders what it receives; it does not invent truth.
 - Keep event names in sync with `shared/constants.ts`. No frameworks beyond React + react-dom (approved stack); no other libraries without updating PLAN.md first.

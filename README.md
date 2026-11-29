@@ -35,4 +35,4 @@ Verify by actually running it — see `AGENTS.md` for the full required workflow
 
 ## Status
 
-Base structure only — no game code yet. See `PLAN.md` for the detailed implementation plan (largely resolved; awaiting final owner sign-off) and `AGENTS.md` for how future agents should work here, including the run/test workflow.
+Base structure only — no game code yet. See `PLAN.md` for the detailed implementation plan (finalized — all questions resolved) and `AGENTS.md` for how future agents should work here, including the run/test workflow.
