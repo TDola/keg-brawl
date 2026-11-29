@@ -1,0 +1,62 @@
+{
+  "client/src/App.tsx": {
+    "mtime": 1795928328.9325347,
+    "seen": 1795958626.809938,
+    "ast_hash": "3824c09aca0948ba1dec88e54596bcf9",
+    "semantic_hash": "3824c09aca0948ba1dec88e54596bcf9"
+  },
+  "client/src/main.tsx": {
+    "mtime": 1795928328.9324737,
+    "seen": 1795958626.809941,
+    "ast_hash": "3824c09aca0948ba1dec88e54596bcf9",
+    "semantic_hash": "3824c09aca0948ba1dec88e54596bcf9"
+  },
+  "package.json": {
+    "mtime": 1795928843.8582428,
+    "seen": 1795958626.809942,
+    "ast_hash": "62c937d759cd998509578efc6cadd836",
+    "semantic_hash": "62c937d759cd998509578efc6cadd836"
+  },
+  "shared/constants.ts": {
+    "mtime": 1795928328.9322646,
+    "seen": 1795958626.809943,
+    "ast_hash": "3824c09aca0948ba1dec88e54596bcf9",
+    "semantic_hash": "3824c09aca0948ba1dec88e54596bcf9"
+  },
+  "src/game/grid.ts": {
+    "mtime": 1795928328.9319813,
+    "seen": 1795958626.809943,
+    "ast_hash": "3824c09aca0948ba1dec88e54596bcf9",
+    "semantic_hash": "3824c09aca0948ba1dec88e54596bcf9"
+  },
+  "src/game/state.ts": {
+    "mtime": 1795928328.9318664,
+    "seen": 1795958626.8099442,
+    "ast_hash": "3824c09aca0948ba1dec88e54596bcf9",
+    "semantic_hash": "3824c09aca0948ba1dec88e54596bcf9"
+  },
+  "src/http/routes.ts": {
+    "mtime": 1795928328.9322062,
+    "seen": 1795958626.8099442,
+    "ast_hash": "3824c09aca0948ba1dec88e54596bcf9",
+    "semantic_hash": "3824c09aca0948ba1dec88e54596bcf9"
+  },
+  "src/import-export/snapshot.ts": {
+    "mtime": 1795928328.9321404,
+    "seen": 1795958626.809945,
+    "ast_hash": "3824c09aca0948ba1dec88e54596bcf9",
+    "semantic_hash": "3824c09aca0948ba1dec88e54596bcf9"
+  },
+  "src/net/socket.ts": {
+    "mtime": 1795928328.9320683,
+    "seen": 1795958626.809945,
+    "ast_hash": "3824c09aca0948ba1dec88e54596bcf9",
+    "semantic_hash": "3824c09aca0948ba1dec88e54596bcf9"
+  },
+  "src/server.ts": {
+    "mtime": 1795928328.9317644,
+    "seen": 1795958626.809946,
+    "ast_hash": "3824c09aca0948ba1dec88e54596bcf9",
+    "semantic_hash": "3824c09aca0948ba1dec88e54596bcf9"
+  }
+}

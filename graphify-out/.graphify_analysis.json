@@ -1,0 +1,159 @@
+{
+  "communities": {
+    "0": [
+      "package",
+      "package_description",
+      "package_name",
+      "package_private",
+      "package_type",
+      "package_version",
+      "ref_esbuild",
+      "ref_eslint",
+      "ref_express",
+      "ref_react",
+      "ref_react_dom",
+      "ref_socket_io",
+      "ref_types_express",
+      "ref_types_node",
+      "ref_types_react",
+      "ref_typescript",
+      "ref_typescript_eslint"
+    ],
+    "1": [
+      "package_devdependencies",
+      "package_devdependencies_esbuild",
+      "package_devdependencies_eslint",
+      "package_devdependencies_types_express",
+      "package_devdependencies_types_node",
+      "package_devdependencies_types_react",
+      "package_devdependencies_typescript",
+      "package_devdependencies_typescript_eslint"
+    ],
+    "2": [
+      "package_dependencies",
+      "package_dependencies_express",
+      "package_dependencies_react",
+      "package_dependencies_react_dom",
+      "package_dependencies_socket_io"
+    ],
+    "3": [
+      "package_scripts",
+      "package_scripts_build",
+      "package_scripts_lint",
+      "package_scripts_start"
+    ],
+    "4": [
+      "client_src_app",
+      "client_src_app_rationale_1"
+    ],
+    "5": [
+      "client_src_main",
+      "client_src_main_rationale_1"
+    ],
+    "6": [
+      "package_engines",
+      "package_engines_node"
+    ],
+    "7": [
+      "shared_constants",
+      "shared_constants_rationale_1"
+    ],
+    "8": [
+      "src_game_grid",
+      "src_game_grid_rationale_1"
+    ],
+    "9": [
+      "src_game_state",
+      "src_game_state_rationale_1"
+    ],
+    "10": [
+      "src_http_routes",
+      "src_http_routes_rationale_1"
+    ],
+    "11": [
+      "src_import_export_snapshot",
+      "src_import_export_snapshot_rationale_1"
+    ],
+    "12": [
+      "src_net_socket",
+      "src_net_socket_rationale_1"
+    ],
+    "13": [
+      "src_server",
+      "src_server_rationale_1"
+    ]
+  },
+  "cohesion": {
+    "0": 0.11764705882352941,
+    "1": 0.25,
+    "2": 0.4,
+    "3": 0.5,
+    "4": 1.0,
+    "5": 1.0,
+    "6": 1.0,
+    "7": 1.0,
+    "8": 1.0,
+    "9": 1.0,
+    "10": 1.0,
+    "11": 1.0,
+    "12": 1.0,
+    "13": 1.0
+  },
+  "gods": [
+    {
+      "id": "package_scripts",
+      "label": "scripts",
+      "degree": 4
+    },
+    {
+      "id": "package_engines",
+      "label": "engines",
+      "degree": 2
+    },
+    {
+      "id": "package_private",
+      "label": "private",
+      "degree": 1
+    },
+    {
+      "id": "ref_esbuild",
+      "label": "esbuild",
+      "degree": 1
+    },
+    {
+      "id": "ref_eslint",
+      "label": "eslint",
+      "degree": 1
+    },
+    {
+      "id": "ref_express",
+      "label": "express",
+      "degree": 1
+    },
+    {
+      "id": "ref_react",
+      "label": "react",
+      "degree": 1
+    },
+    {
+      "id": "ref_react_dom",
+      "label": "react-dom",
+      "degree": 1
+    },
+    {
+      "id": "ref_socket_io",
+      "label": "socket.io",
+      "degree": 1
+    },
+    {
+      "id": "ref_types_express",
+      "label": "@types/express",
+      "degree": 1
+    }
+  ],
+  "surprises": [],
+  "tokens": {
+    "input": 0,
+    "output": 0
+  }
+}
