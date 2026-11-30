@@ -4,7 +4,7 @@ import stylistic from '@stylistic/eslint-plugin';
 
 export default defineConfig(
   {
-    ignores: ['dist/**', 'public/dist/**', 'node_modules/**'],
+    ignores: ['dist/**', 'public/dist/**', 'coverage/**', 'node_modules/**'],
   },
   tseslint.configs.recommended,
   {

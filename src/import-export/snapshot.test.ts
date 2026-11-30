@@ -38,7 +38,7 @@ describe('encodeSnapshot', () => {
   test('rejects an invalid snapshot instead of producing garbage', () => {
     const bad = validSnapshot() as unknown as Record<string, unknown>;
     bad.version = 99;
-    expect(() => encodeSnapshot(bad as Snapshot)).toThrow(StateError);
+    expect(() => encodeSnapshot(bad as unknown as Snapshot)).toThrow(StateError);
   });
 });
 
@@ -77,13 +77,15 @@ describe('decodeSnapshot — schema validation', () => {
   test('rejects an unsupported version and previews the offending value safely', () => {
     const bad = validSnapshot() as unknown as Record<string, unknown>;
     bad.version = 'x'.repeat(200); // long enough to exercise the preview truncation branch
-    expect(() => decodeSnapshot(encode(bad))).toThrow(/unsupported snapshot version/);
+    let caught: unknown;
     try {
       decodeSnapshot(encode(bad));
-      throw new Error('expected decodeSnapshot to throw');
     } catch (error) {
-      expect(String(error)).not.toContain('x'.repeat(200)); // truncated, not dumped in full
+      caught = error;
     }
+    expect(caught).toBeInstanceOf(StateError);
+    expect(String(caught)).toContain('unsupported snapshot version');
+    expect(String(caught)).not.toContain('x'.repeat(200)); // truncated, not dumped in full
   });
 
   test('rejects a missing or non-array characters field', () => {
@@ -111,11 +113,13 @@ describe('decodeSnapshot — schema validation', () => {
   });
 
   test('rejects a circular currentTurn without crashing the preview helper', () => {
+    // JSON can never contain a circular reference — this path is only reachable via encodeSnapshot,
+    // which validates the caller-provided object directly (no serialization happens first).
     const bad = validSnapshot() as unknown as Record<string, unknown>;
     const circular: Record<string, unknown> = {};
     circular.self = circular;
     bad.currentTurn = circular;
-    expect(() => decodeSnapshot(encode(bad))).toThrow(/snapshot\.currentTurn must be "red", "blue" or null/);
+    expect(() => encodeSnapshot(bad as unknown as Snapshot)).toThrow(/snapshot\.currentTurn must be "red", "blue" or null/);
   });
 
   test('rejects a missing or non-array log field', () => {

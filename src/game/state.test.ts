@@ -130,6 +130,10 @@ describe('GameState — addCharacter', () => {
     expect(() => state.addCharacter(42 as never)).toThrow(/requires an object payload/);
   });
 
+  test('defaults to an empty input when called with no arguments (cell required error)', () => {
+    expect(() => state.addCharacter()).toThrow(/cell is required/);
+  });
+
   test('rejects missing or invalid cell', () => {
     expect(() => state.addCharacter({ image: VALID_IMAGE })).toThrow(/cell is required/);
     expect(() => state.addCharacter({ cell: 'I9', image: VALID_IMAGE })).toThrow(/cell is required/);
@@ -252,6 +256,10 @@ describe('GameState — updateCharacter', () => {
   test('rejects non-object input and unknown character id', () => {
     expect(() => state.updateCharacter(characterId, null as never)).toThrow(/requires an object payload/);
     expect(() => state.updateCharacter('char_doesnotexist', { label: 'X' })).toThrow(/character not found/);
+  });
+
+  test('defaults to an empty input when called with no second argument (at-least-one error)', () => {
+    expect(() => state.updateCharacter(characterId)).toThrow(/at least one of label, image or team/);
   });
 
   test('rejects invalid character id type', () => {
