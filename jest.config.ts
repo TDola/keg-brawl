@@ -41,13 +41,15 @@ export default {
     '^@shared/constants$': '<rootDir>/shared/constants.ts',
   },
 
-  // Coverage thresholds
+  // Coverage thresholds — requirement is >90% (branches/functions/lines/statements).
+  // Jest enforces >= the configured value; set to 90 as the floor and treat exactly-90%
+  // as NOT acceptable — aim for >=91% before marking a step done.
   coverageThreshold: {
     global: {
-      branches: 70,
-      functions: 70,
-      lines: 70,
-      statements: 70,
+      branches: 90,
+      functions: 90,
+      lines: 90,
+      statements: 90,
     },
   },
 

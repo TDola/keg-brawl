@@ -22,6 +22,8 @@ Validation of host actions (reject with a clear error; caller decides how to sur
 - Snapshot serialization for broadcast to viewers — must NOT include `hostSessionKey`.
 
 ## Verify
+- [ ] Unit tests written: `src/game/state.test.ts` — >90% coverage required (see root AGENTS.md §Unit testing)
+- [ ] `npm run test` passes and `npm run test:coverage` shows >90% coverage for the module
 - [ ] `npm run typecheck` passes
 - [ ] `npm run lint` passes
 - [ ] Sanity check: quick Node one-liner exercising validation (e.g. occupied cell rejected, invalid image URL rejected, dice result within 1–6) — or report that you could not run it

@@ -12,6 +12,8 @@ Implement `shared/constants.ts` — the single dependency-free source of truth f
 - Dependency-free; erasable syntax only (no enums/namespaces); no Node or DOM APIs — it must work in both the browser bundle and Node directly. Use plain string constants / const objects.
 
 ## Verify
+- [ ] Unit tests written: `shared/constants.test.ts` — >90% coverage required (see root AGENTS.md §Unit testing)
+- [ ] `npm run test` passes and `npm run test:coverage` shows >90% coverage for the module
 - [ ] `npm run typecheck` passes
 - [ ] `npm run lint` passes
 - [ ] File has zero imports (dependency-free)

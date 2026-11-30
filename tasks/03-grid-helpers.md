@@ -12,6 +12,8 @@ Implement `src/game/grid.ts` — pure constants and cell-id helpers. No I/O, no 
 - Pure module: no imports of Node APIs, no I/O, erasable syntax only; relative import of `shared/constants.ts` includes the explicit extension (e.g. `../../shared/constants.ts`).
 
 ## Verify
+- [ ] Unit tests written: `src/game/grid.test.ts` — >90% coverage required (see root AGENTS.md §Unit testing)
+- [ ] `npm run test` passes and `npm run test:coverage` shows >90% coverage for the module
 - [ ] `npm run typecheck` passes
 - [ ] `npm run lint` passes
 - [ ] Sanity check: a quick Node one-liner importing the module confirms valid ids parse and invalid ones are rejected (e.g. `C2` ok, `I9` / `C4` / `x1` rejected) — or report that you could not run it

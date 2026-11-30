@@ -17,6 +17,8 @@ Implement `src/import-export/snapshot.ts` — base64 encode/decode of the full g
 - Import creates a NEW session from the old: it replaces current state atomically on success (broadcast happens in the socket layer).
 
 ## Verify
+- [ ] Unit tests written: `src/import-export/snapshot.test.ts` — >90% coverage required (see root AGENTS.md §Unit testing)
+- [ ] `npm run test` passes and `npm run test:coverage` shows >90% coverage for the module
 - [ ] `npm run typecheck` passes
 - [ ] `npm run lint` passes
 - [ ] Sanity check: round trip a small fixture through encode → decode and confirm it validates; confirm garbage/invalid input is rejected — or report that you could not run it

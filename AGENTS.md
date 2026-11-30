@@ -16,7 +16,7 @@ A single host controls a 3x8 grid (rows labeled 1–3 vertically, columns A–H 
 6. Keep files small and single-purpose. One module per concern; see folder map below.
 7. When you add a feature, update this file (or the relevant subfolder AGENTS.md) if it changes how agents should work in that area.
 8. **You must run and test your work before calling it done** — see the Run & test workflow below. Never claim something works that you did not verify; if a check cannot be performed in your environment, say so explicitly and hand it to the owner or next agent instead of pretending it passed.
-9. **Every pure module (src/game, src/import-export, shared) must have unit tests** written with Jest 30.5 before the step is marked done. Tests must cover happy paths, edge cases, and error paths. See the Unit testing section below for Jest 30.5 patterns.
+9. **Every pure module (src/game, src/import-export, shared) must have unit tests** written with Jest 30.5 before the step is marked done — and those tests must achieve **>90% coverage** (branches/functions/lines/statements). Tests must cover happy paths, edge cases, and error paths. See the Unit testing section below for Jest 30.5 patterns.
 
 ## Folder map
 
@@ -54,7 +54,7 @@ These images are a **rough design reference only** — PLAN.md remains the sourc
    - If something can't be verified in your environment (e.g. visual browser check), state that plainly and hand the verification to the owner or next agent instead of pretending it passed.
 5. `npm run typecheck` — runs `tsc --noEmit` for both server/shared and client code; must pass before you call a step done. Fix errors, don't suppress them without approval.
 6. `npm run lint` — must pass before you call a step done. Fix lint errors, don't suppress them without approval.
-7. `npm run test` — runs Jest unit tests for pure modules (src/game, src/import-export, shared); must pass before you call a step done. See the Unit testing section below for how to write tests. Fix failures, don't skip them.
+7. `npm run test` — runs Jest unit tests for pure modules (src/game, src/import-export, shared); must pass before you call a step done. Also run `npm run test:coverage` and confirm **>90% coverage** for the modified module(s). See the Unit testing section below for how to write tests. Fix failures, don't skip them.
 8. Test each change against the manual end-to-end checklist in PLAN.md §10 (host join → CRUD → move → keg over portraits → turn glow → dice roll + log entry → refresh as host with key re-entry → guest sync → export/import round trip).
 
 **Small steps:** implement one planned step at a time, run/test after each, then move on. Do not batch multiple untested changes together. If you get stuck, stop and report rather than pushing forward with broken code.
@@ -71,7 +71,7 @@ The server runs directly from `src/**/*.ts` via Node's built-in type stripping �
 
 ## Unit testing with Jest 30.5 (required)
 
-**Every pure module must have unit tests.** Pure modules = no I/O, no network, no file system — just pure functions that transform data. These are:
+**Every pure module must have unit tests achieving >90% coverage (branches/functions/lines/statements) before the step is marked done.** Pure modules = no I/O, no network, no file system — just pure functions that transform data. These are:
 - `src/game/grid.ts` — cell helpers, validation
 - `src/game/state.ts` — state mutations, validation, D6 rolls
 - `src/import-export/snapshot.ts` — encode/decode, schema validation
@@ -88,7 +88,7 @@ The server runs directly from `src/**/*.ts` via Node's built-in type stripping �
 ```bash
 npm run test            # run all unit tests once
 npm run test:watch      # watch mode — re-run on file changes
-npm run test:coverage   # run with coverage report (thresholds: 70%)
+npm run test:coverage   # run with coverage report (requirement: >90% — see checklist below)
 ```
 
 ### Test file conventions
@@ -261,7 +261,7 @@ spy.mockRestore();  // restore original after test
 3. **Test edge cases** — empty arrays, null values, invalid cell ids, max-length logs, invalid base64.
 4. **Test error paths** — invalid inputs throw or return errors as designed.
 5. **Run `npm run test`** — all tests must pass before marking a step done.
-6. **Run `npm run test:coverage`** — confirm ≥70% coverage for the modified module (or document why coverage is intentionally lower for a small module).
+6. **Run `npm run test:coverage`** — confirm **>90% coverage** for the modified module(s). There is no lower-coverage exception; if you cannot reach it, fix the tests or report the gap — do not accept it silently.
 7. **Do NOT mock pure modules** — test them directly. Only mock I/O-layer functions (socket calls, HTTP requests) when testing integration points.
 8. **Keep tests deterministic** — no random data unless seeded; no time-dependency unless mocked.
 
