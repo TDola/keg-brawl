@@ -13,6 +13,8 @@ Rules:
 - Images: downscale before upload via canvas to max 128px dimension, JPEG q0.8 if no transparency needed else PNG — never send full-resolution images to the server.
 - The client must work when loaded from anywhere (e.g. GitHub Pages) — it connects to an arbitrary IP/port target entered by the user, not just same-origin. See PLAN.md deployment section for the mixed-content caveat: HTTPS pages cannot open ws:// connections to plain-HTTP self-hosted servers; local runs are fine.
 
-Run & test after each change: see the root AGENTS.md run/test workflow (npm install → npm run build → npm start → open http://localhost:3000 in a browser if available, or curl /healthz and report what you could not verify; npm run typecheck and npm run lint must pass). Build in small steps and test — do not batch untested changes.
+Run & test after each change: see the root AGENTS.md run/test workflow (npm install → npm run build → npm start → open http://localhost:3000 in a browser if available, or curl /healthz and report what you could not verify; npm run typecheck and npm run lint must pass; **npm run test must pass for pure modules**). Build in small steps and test — do not batch untested changes.
+
+**No unit tests here** — React components require DOM/browser APIs (canvas, clipboard, localStorage) that are impractical to mock in Jest. Validate the client via manual E2E testing (PLAN.md §10) and via `npm run test` for the pure server/shared modules that the client depends on.
 
 The client is bundled by esbuild into `public/dist/bundle.js` (generated — never edit it by hand) and is NOT run by Node: keep JSX here only, and import shared constants from `../shared/constants.ts` with the explicit extension.

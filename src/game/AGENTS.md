@@ -7,4 +7,6 @@ Owns the 3x8 grid (rows 1–3, cols A–H) and the in-memory game state.
 
 Rules: no Express/socket imports in this folder; keep it pure and testable. Host-only enforcement happens at the socket layer — this module validates shape and legality of actions.
 
-Run & test after each change: see the root AGENTS.md run/test workflow (npm install → npm run build → npm start; npm run lint must pass). Build in small steps and test — do not batch untested changes.
+Run & test after each change: see the root AGENTS.md run/test workflow (npm install → npm run build → npm start; npm run lint must pass; **npm run test must pass**). Build in small steps and test — do not batch untested changes.
+
+**Unit tests required:** Write `src/game/grid.test.ts` and `src/game/state.test.ts` alongside the implementation. Pure modules — test directly with Jest 30.5 (no mocking needed). See root AGENTS.md §Unit testing for matchers, async patterns, setup/teardown, and mock functions. Test happy paths, edge cases (invalid cell ids, max log length, invalid base64), and error paths. Coverage ≥70%.
