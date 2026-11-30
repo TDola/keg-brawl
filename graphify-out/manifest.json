@@ -30,10 +30,10 @@
     "semantic_hash": ""
   },
   "src/game/state.ts": {
-    "mtime": 1795960222.520895,
-    "seen": 1795969057.795824,
-    "ast_hash": "3824c09aca0948ba1dec88e54596bcf9",
-    "semantic_hash": "3824c09aca0948ba1dec88e54596bcf9"
+    "mtime": 1795997377.1130548,
+    "seen": 1795999134.6698594,
+    "ast_hash": "32064a364ed888daad5c168f3c6e0579",
+    "semantic_hash": ""
   },
   "src/http/routes.ts": {
     "mtime": 1795960222.5209672,
@@ -156,9 +156,9 @@
     "semantic_hash": ""
   },
   "TASKS.md": {
-    "mtime": 1795988818.2103825,
-    "seen": 1795988839.8578143,
-    "ast_hash": "88596e498a8f5b2d3eca581054f83d5f",
+    "mtime": 1795999019.3714106,
+    "seen": 1795999134.6699028,
+    "ast_hash": "23ee94f77073f1d3b139ed5c42d29a7d",
     "semantic_hash": ""
   },
   "tasks/01-verify-baseline.md": {

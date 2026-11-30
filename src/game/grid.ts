@@ -22,7 +22,9 @@ export function isValidCellId(id: unknown): id is string {
 
 /** Parse a cell id into its parts, or null if it is not a valid grid cell id. */
 export function parseCellId(id: unknown): CellRef | null {
-  if (!isValidCellId(id)) return null;
+  if (!isValidCellId(id)) {
+return null;
+}
   // Safe casts: the pattern guarantees [A-H][1-3], so both parts are in range.
   const column = id[0] as GridCol;
   const row = id[1] as GridRow;
@@ -39,6 +41,8 @@ export type GridZone = 'left' | 'right';
  */
 export function zoneForCell(id: unknown): GridZone | null {
   const parsed = parseCellId(id);
-  if (!parsed) return null;
+  if (!parsed) {
+return null;
+}
   return GRID_COLS.indexOf(parsed.column) < 4 ? 'left' : 'right';
 }

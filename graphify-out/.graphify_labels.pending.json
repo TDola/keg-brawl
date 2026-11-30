@@ -7,7 +7,7 @@
   "5": "main.tsx",
   "6": "keg-brawl — detailed implementation plan (DRAFT for owner review)",
   "7": "constants.ts",
-  "9": "state.ts",
+  "9": "GameState",
   "10": "routes.ts",
   "11": "snapshot.ts",
   "12": "socket.ts",

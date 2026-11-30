@@ -1,17 +1,17 @@
 # Graph Report - keg-brawl  (2026-11-29)
 
 ## Corpus Check
-- 41 files · ~13,374 words
+- 41 files · ~14,782 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 2 file(s) not represented in the graph (top: (none) 2)
 
 ## Summary
-- 241 nodes · 220 edges · 39 communities (24 shown, 15 thin omitted)
+- 275 nodes · 293 edges · 39 communities (25 shown, 14 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `eb94fb7d`
+- Built from commit: `e36f885c`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -22,6 +22,7 @@
 - Task 01 — Verify baseline tooling
 - keg-brawl — detailed implementation plan (DRAFT for owner review)
 - constants.ts
+- GameState
 - AGENTS.md — keg-brawl (root)
 - keg-brawl
 - client/AGENTS.md
@@ -50,24 +51,31 @@
 - keg-brawl — agent task list
 
 ## God Nodes (most connected - your core abstractions)
-1. `compilerOptions` - 13 edges
-2. `keg-brawl — detailed implementation plan` - 12 edges
-3. `compilerOptions` - 11 edges
-4. `AGENTS.md — keg-brawl (root)` - 8 edges
-5. `scripts` - 5 edges
-6. `keg-brawl` - 5 edges
-7. `Task 02 — Shared constants module` - 5 edges
-8. `Task 03 — Grid cell helpers` - 5 edges
-9. `Task 04 — In-memory game state + validation` - 5 edges
-10. `Task 05 — Import/export snapshot encode/decode + validation` - 5 edges
+1. `GameState` - 21 edges
+2. `compilerOptions` - 13 edges
+3. `keg-brawl — detailed implementation plan` - 12 edges
+4. `StateError` - 11 edges
+5. `compilerOptions` - 11 edges
+6. `AGENTS.md — keg-brawl (root)` - 8 edges
+7. `Team` - 7 edges
+8. `requireCell()` - 6 edges
+9. `scripts` - 5 edges
+10. `keg-brawl` - 5 edges
 
 ## Surprising Connections (you probably didn't know these)
-- None detected - all connections are within the same source files.
+- `Character` --references--> `Team`  [EXTRACTED]
+  src/game/state.ts → shared/constants.ts
+- `Snapshot` --references--> `Team`  [EXTRACTED]
+  src/game/state.ts → shared/constants.ts
+- `GameState` --references--> `Team`  [EXTRACTED]
+  src/game/state.ts → shared/constants.ts
+- `requireCell()` --calls--> `isValidCellId()`  [EXTRACTED]
+  src/game/state.ts → src/game/grid.ts
 
 ## Import Cycles
 - None detected.
 
-## Communities (39 total, 15 thin omitted)
+## Communities (39 total, 14 thin omitted)
 
 ### Community 0 - "package.json"
 Cohesion: 0.08
@@ -90,8 +98,12 @@ Cohesion: 0.13
 Nodes (14): 10. File-by-file implementation order (after plan approval), 12. Decisions & remaining items (owner-confirmed, Nov 2026), 1. Goals & non-goals, 2. Tech stack (confirmed via web search, Nov 2026), 3. Grid model, 4. State model (in memory, server-side source of truth), 5. Host flow & session key, 6. Character portraits & image handling (+6 more)
 
 ### Community 7 - "constants.ts"
-Cohesion: 0.14
-Nodes (16): CELL_ID_PATTERN, EVENTS, GOAL_CELLS, GRID_COLS, GRID_ROWS, LOG_KINDS, LogKind, Team (+8 more)
+Cohesion: 0.15
+Nodes (15): CELL_ID_PATTERN, EVENTS, GOAL_CELLS, GRID_COLS, GRID_ROWS, LOG_KINDS, LogKind, TEAMS (+7 more)
+
+### Community 9 - "GameState"
+Cohesion: 0.11
+Nodes (16): Team, AddCharacterInput, Character, GameState, LogEntry, MAX_LOG_ENTRIES, nameOf(), newId() (+8 more)
 
 ### Community 14 - "AGENTS.md — keg-brawl (root)"
 Cohesion: 0.22
@@ -166,18 +178,18 @@ Cohesion: 0.40
 Nodes (4): How to work here — read this first, keg-brawl — agent task list, Rules that apply to every task, Task list (in order)
 
 ## Knowledge Gaps
-- **15 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **14 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `scripts` connect `scripts` to `package.json`?**
-  _High betweenness centrality (0.005) - this node is a cross-community bridge._
+  _High betweenness centrality (0.004) - this node is a cross-community bridge._
 - **Should `package.json` be split into smaller, more focused modules?**
   _Cohesion score 0.0773109243697479 - nodes in this community are weakly interconnected._
 - **Should `compilerOptions` be split into smaller, more focused modules?**
   _Cohesion score 0.13333333333333333 - nodes in this community are weakly interconnected._
 - **Should `keg-brawl — detailed implementation plan (DRAFT for owner review)` be split into smaller, more focused modules?**
   _Cohesion score 0.13333333333333333 - nodes in this community are weakly interconnected._
-- **Should `constants.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.1437908496732026 - nodes in this community are weakly interconnected._
+- **Should `GameState` be split into smaller, more focused modules?**
+  _Cohesion score 0.10510510510510511 - nodes in this community are weakly interconnected._
