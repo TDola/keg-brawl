@@ -6,4 +6,6 @@ Owns HTTP concerns only. Static files are served from `public/`; realtime sync g
 
 Rules: keep route handlers thin — delegate to `game/` and `import-export/` modules. Do not put game logic here.
 
-Run & test after each change: see the root AGENTS.md run/test workflow (npm install → npm run build → npm start; npm run lint must pass). Build in small steps and test — do not batch untested changes.
+Run & test after each change: see the root AGENTS.md run/test workflow (npm install → npm run build → npm start; npm run lint must pass; **npm run test must pass**). Build in small steps and test — do not batch untested changes.
+
+**No unit tests here** — Express routes require a running HTTP server; test via manual E2E (PLAN.md §10).

@@ -148,13 +148,13 @@ Notes:
 
 ## 10. File-by-file implementation order (after plan approval)
 
-All server code is TypeScript in `src/`, run directly from source via Node's native TypeScript support (no compile step); the client is React + TypeScript in `client/` bundled with esbuild into `public/dist/bundle.js`. Shared constants live in `shared/constants.ts` and are imported by both sides.
+All server code is TypeScript in `src/`, run directly from source via Node's native TypeScript support (no compile step); the client is React + TypeScript in `client/` bundled with esbuild into `public/dist/bundle.js`. Shared constants live in `shared/constants.ts` and are imported by both sides. **Every pure module must have unit tests written with Jest 30.5 alongside implementation.** See root AGENTS.md §Unit testing for how.
 
-1. Tooling: `package.json` scripts (`start` runs `node src/server.ts` directly; `build` bundles the client only; `typecheck` runs `tsc --noEmit` for server and client; `lint`), root `tsconfig.json` + `client/tsconfig.json` (strict, erasable-syntax-only, verbatimModuleSyntax), `eslint.config.js` (flat config + typescript-eslint).
-2. `shared/constants.ts` — grid labels, cell id format, event names.
-3. `src/game/grid.ts` — pure constants + cell helpers (parse/validate cell ids; left/right zone labels for display only).
-4. `src/game/state.ts` — in-memory state (players incl. team + images, keg, currentTurn, bounded log of moves + dice rolls), validation of host actions, D6 roll generation, snapshot serialization. Pure module, no I/O.
-5. `src/import-export/snapshot.ts` — base64 encode/decode + schema validation (incl. images, turn, log; session key excluded). Pure module.
+1. Tooling: `package.json` scripts (`start` runs `node src/server.ts` directly; `build` bundles the client only; `typecheck` runs `tsc --noEmit` for server and client; `lint`; `test` runs Jest; `test:watch` and `test:coverage`), root `tsconfig.json` + `client/tsconfig.json` (strict, erasable-syntax-only, verbatimModuleSyntax), `jest.config.ts` (ts-jest + ESM config), `eslint.config.js` (flat config + typescript-eslint).
+2. `shared/constants.ts` — grid labels, cell id format, event names. **Write `shared/constants.test.ts`.**
+3. `src/game/grid.ts` — pure constants + cell helpers (parse/validate cell ids; left/right zone labels for display only). **Write `src/game/grid.test.ts`.**
+4. `src/game/state.ts` — in-memory state (players incl. team + images, keg, currentTurn, bounded log of moves + dice rolls), validation of host actions, D6 roll generation, snapshot serialization. Pure module, no I/O. **Write `src/game/state.test.ts`.**
+5. `src/import-export/snapshot.ts` — base64 encode/decode + schema validation (incl. images, turn, log; session key excluded). Pure module. **Write `src/import-export/snapshot.test.ts`.**
 6. `src/net/socket.ts` — socket.io wiring: client connection flow (IP/port prompt when external), session key flow, host role, event handlers calling into state.ts, broadcasts to viewers. Permissive CORS; bind 0.0.0.0 by default with `HOST` env override.
 7. `src/http/routes.ts` + `src/server.ts` — Express static serving from `public/` + health check (`GET /healthz`); wire everything together; read `PORT`/`HOST` from env.
 8. `client/` React app: page shell (grid layout 3 rows x 8 cols, all cells white except **A2** (red) and **H2** (blue) as team goals, thick per-character team borders with glow for the active turn's team, keg layer on top), host controls vs guest read-only view, player CRUD panel (file input + **clipboard paste support**), dice button, export text area (anyone can copy) / import text area (host only), auto-updating log at the bottom.
@@ -162,7 +162,7 @@ All server code is TypeScript in `src/`, run directly from source via Node's nat
 10. Manual end-to-end test: host join → add player via CRUD (name + portrait upload **or clipboard paste** + team) → move around grid → keg over portraits → set turn to red/blue and confirm glow → roll D6 and confirm log entry (simple text) → refresh as host (re-enter key) → guest view sync → export string (anyone can copy) → clear state → import string (host only) → verify identical board, turn, and log.
 11. Update README + AGENTS.md files to reflect what was built; remove placeholder TODO comments.
 
-**Build in small steps and test after each step** — see AGENTS.md for the run/test workflow (install → build → start → curl health check / open browser). Do not implement everything at once.
+**Build in small steps and test after each step** — see AGENTS.md for the run/test workflow (install → build → start → curl health check / open browser → run unit tests). Do not implement everything at once.
 
 ## 12. Decisions & remaining items (owner-confirmed, Nov 2026)
 

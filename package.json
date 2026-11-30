@@ -11,7 +11,10 @@
     "build": "esbuild client/src/main.tsx --bundle --outfile=public/dist/bundle.js --jsx=automatic",
     "start": "node src/server.ts",
     "typecheck": "tsc --noEmit && tsc --noEmit -p client",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "test": "jest --config jest.config.ts",
+    "test:watch": "jest --config jest.config.ts --watch",
+    "test:coverage": "jest --config jest.config.ts --coverage"
   },
   "dependencies": {
     "express": "^5.3.0",
@@ -24,6 +27,8 @@
     "@types/react-dom": "^19.3.0",
     "esbuild": "^0.28.2",
     "eslint": "^10.16.0",
+    "jest": "^30.5.2",
+    "ts-jest": "^29.4.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "typescript": "^6.0.2",
