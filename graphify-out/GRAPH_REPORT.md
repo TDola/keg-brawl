@@ -1,17 +1,17 @@
 # Graph Report - keg-brawl  (2026-11-29)
 
 ## Corpus Check
-- 41 files · ~14,782 words
+- 41 files · ~14,899 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 2 file(s) not represented in the graph (top: (none) 2)
 
 ## Summary
-- 275 nodes · 293 edges · 39 communities (25 shown, 14 thin omitted)
+- 277 nodes · 298 edges · 39 communities (25 shown, 14 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `e36f885c`
+- Built from commit: `afd2bf42`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -79,7 +79,7 @@
 
 ### Community 0 - "package.json"
 Cohesion: 0.08
-Nodes (33): dependencies, express@^5.3.0, socket.io@^4.8.4, description, devDependencies, esbuild@^0.28.2, eslint@^10.16.0, react@^19.3.1 (+25 more)
+Nodes (35): dependencies, express@^5.3.0, socket.io@^4.8.4, description, devDependencies, esbuild@^0.28.2, eslint@^10.16.0, react@^19.3.1 (+27 more)
 
 ### Community 1 - "scripts"
 Cohesion: 0.40
@@ -186,7 +186,7 @@ _Questions this graph is uniquely positioned to answer:_
 - **Why does `scripts` connect `scripts` to `package.json`?**
   _High betweenness centrality (0.004) - this node is a cross-community bridge._
 - **Should `package.json` be split into smaller, more focused modules?**
-  _Cohesion score 0.0773109243697479 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.07657657657657657 - nodes in this community are weakly interconnected._
 - **Should `compilerOptions` be split into smaller, more focused modules?**
   _Cohesion score 0.13333333333333333 - nodes in this community are weakly interconnected._
 - **Should `keg-brawl — detailed implementation plan (DRAFT for owner review)` be split into smaller, more focused modules?**
