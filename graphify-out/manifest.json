@@ -12,9 +12,9 @@
     "semantic_hash": "3824c09aca0948ba1dec88e54596bcf9"
   },
   "package.json": {
-    "mtime": 1795999684.9761379,
-    "seen": 1796000002.2533383,
-    "ast_hash": "87fa73ba34d8f6ec336fdb1b46e74fba",
+    "mtime": 1796041428.7696857,
+    "seen": 1796046583.2727823,
+    "ast_hash": "eb759dfb17a8229b5e80dd5592e0a45f",
     "semantic_hash": ""
   },
   "shared/constants.ts": {
@@ -30,9 +30,9 @@
     "semantic_hash": ""
   },
   "src/game/state.ts": {
-    "mtime": 1795999859.4784465,
-    "seen": 1796000002.2533572,
-    "ast_hash": "9b006a029887e19d1b247e55a578e799",
+    "mtime": 1796043429.0989506,
+    "seen": 1796046583.2727911,
+    "ast_hash": "9790ff5441075eb2160f58693b3482d7",
     "semantic_hash": ""
   },
   "src/http/routes.ts": {
@@ -42,10 +42,10 @@
     "semantic_hash": "3824c09aca0948ba1dec88e54596bcf9"
   },
   "src/import-export/snapshot.ts": {
-    "mtime": 1795960222.521024,
-    "seen": 1795969057.79583,
-    "ast_hash": "3824c09aca0948ba1dec88e54596bcf9",
-    "semantic_hash": "3824c09aca0948ba1dec88e54596bcf9"
+    "mtime": 1796045440.6264198,
+    "seen": 1796046583.2727954,
+    "ast_hash": "288ab249afed3fecc865ac7dab11ecf1",
+    "semantic_hash": ""
   },
   "src/net/socket.ts": {
     "mtime": 1795960222.5210865,
@@ -156,9 +156,9 @@
     "semantic_hash": ""
   },
   "TASKS.md": {
-    "mtime": 1795999019.3714106,
-    "seen": 1795999134.6699028,
-    "ast_hash": "23ee94f77073f1d3b139ed5c42d29a7d",
+    "mtime": 1796046551.7440817,
+    "seen": 1796046583.2728088,
+    "ast_hash": "29c587960b322c557487fb387fb4aabc",
     "semantic_hash": ""
   },
   "tasks/01-verify-baseline.md": {

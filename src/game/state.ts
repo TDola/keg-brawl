@@ -12,7 +12,7 @@ export const MAX_LOG_ENTRIES = 100;
 
 // Sanity bound on display names — not specified in PLAN.md, added so a hostile or buggy
 // client cannot push an unbounded string into every broadcast. Flagged to the owner.
-const LABEL_MAX_LENGTH = 80;
+export const LABEL_MAX_LENGTH = 80; // exported so the import path (snapshot.ts) reuses the same bound
 
 const DEFAULT_KEG_CELL = 'E2'; // matches PLAN.md §4 sketch and the sample board
 
@@ -69,7 +69,7 @@ function rollD6(): number {
   return Math.floor(Math.random() * 6) + 1;
 }
 
-const IMAGE_URL_PATTERN = /^data:image\/[a-z0-9.+-]+;base64,/i;
+export const IMAGE_URL_PATTERN = /^data:image\/[a-z0-9.+-]+;base64,/i; // exported so the import path (snapshot.ts) reuses the same format check
 
 export class GameState {
   private characters: Character[] = [];
