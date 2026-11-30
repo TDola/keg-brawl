@@ -10,8 +10,10 @@
  * browser APIs (DOM, canvas, clipboard) are not available in Jest's
  * JSDOM environment and would require heavy mocking. Manual E2E testing
  * (PLAN.md §10) remains the primary client validation method.
+ *
+ * ESM mode: this package is "type": "module", so ts-jest emits ESM and Jest
+ * must run with --experimental-vm-modules (see npm scripts in package.json).
  */
-
 export default {
   // Source files to test — pure modules only (no I/O)
   roots: ['<rootDir>/src/game', '<rootDir>/src/import-export', '<rootDir>/shared'],
@@ -19,13 +21,13 @@ export default {
   // Treat .ts files as TypeScript
   moduleFileExtensions: ['ts', 'js', 'json'],
 
-  // Transform TypeScript via ts-jest
+  // Transform TypeScript via ts-jest (ESM mode — see header comment)
   transform: {
     '^.+\\.ts$': [
       'ts-jest',
       {
         tsconfig: 'tsconfig.json',
-        useESM: true,  // Required for ESM packages ("type": "module")
+        useESM: true, // Required for ESM packages ("type": "module")
       },
     ],
   },
@@ -35,6 +37,9 @@ export default {
 
   // Node environment (no DOM)
   testEnvironment: 'node',
+
+  // Treat .ts files as ESM — required for Jest to load them in ESM mode
+  extensionsToTreatAsEsm: ['.ts'],
 
   // Map shared constants so tests can import from ../shared/constants.ts
   moduleNameMapper: {
