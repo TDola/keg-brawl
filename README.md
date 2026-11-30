@@ -29,6 +29,8 @@ npm run build      # bundles the client into public/dist/bundle.js (server needs
 npm start          # runs the server from source at http://localhost:3000
 npm run typecheck  # tsc --noEmit for server/shared and client code
 npm run lint       # eslint .
+npm run test       # Jest unit tests for pure modules (src/game, src/import-export, shared)
+npm run test:coverage  # coverage report — must exceed 90% before a step is marked done
 ```
 
 Verify by actually running it — see `AGENTS.md` for the full required workflow (curl /healthz, browser check if available, explicit fallback when not). Never claim something works that you did not verify.
