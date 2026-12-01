@@ -105,6 +105,11 @@ return false;
     return trimmed.length > 0 && trimmed === this.hostKey;
   }
 
+  /** Clear the host session key (auto-wipe after 15 minutes of host absence — PLAN.md §5 #4). Game state is NOT touched here; callers pair this with resetSession() for a full wipe. */
+  clearHostSession(): void {
+    this.hostKey = null;
+  }
+
   // --- read-only views (copies — callers must not mutate internal state) --------
 
   getCharacters(): Character[] {
@@ -242,6 +247,35 @@ throw new StateError(`turn must be "red", "blue" or null — got ${JSON.stringif
     this.kegCell = DEFAULT_KEG_CELL;
     this.currentTurnValue = null;
     this.logEntries = [];
+  }
+
+  /**
+   * Atomically replace the entire game state with a validated snapshot (PLAN.md §8 — import creates a new session from the old).
+   * The caller must pass a fully-validated Snapshot (e.g. from decodeSnapshot in src/import-export/snapshot.ts); this method performs only a light structural guard and then replaces internal state wholesale, so either everything is applied or nothing is. Host identity and key are NOT touched — the importer keeps whatever session they already have.
+   */
+  importSnapshot(snapshot: Snapshot): void {
+    if (typeof snapshot !== 'object' || snapshot === null || Array.isArray(snapshot)) {
+      throw new StateError('snapshot must be an object');
+    }
+    const s = snapshot as unknown as Record<string, unknown>;
+    if (s.version !== STATE_VERSION) {
+      throw new StateError(`unsupported snapshot version: ${JSON.stringify(s.version)} — expected ${STATE_VERSION}`);
+    }
+    if (!Array.isArray(s.characters) || !Array.isArray(s.log)) {
+      throw new StateError('snapshot must contain characters and log arrays');
+    }
+    const keg = s.keg as Record<string, unknown> | null | undefined;
+    if (typeof keg !== 'object' || keg === null || typeof keg.cell !== 'string' || !isValidCellId(keg.cell)) {
+      throw new StateError('snapshot.keg must be an object with a valid cell id');
+    }
+    const turn = s.currentTurn;
+    if (turn !== 'red' && turn !== 'blue' && turn !== null) {
+      throw new StateError(`snapshot.currentTurn must be "red", "blue" or null — got ${JSON.stringify(turn)}`);
+    }
+    this.characters = structuredClone(s.characters as Character[]);
+    this.kegCell = keg.cell;
+    this.currentTurnValue = turn;
+    this.logEntries = structuredClone(s.log as LogEntry[]);
   }
 
   /** Server generates the D6 result (1–6) — never client-supplied (PLAN.md §7). Appends a log entry. */

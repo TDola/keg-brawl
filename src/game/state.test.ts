@@ -446,3 +446,102 @@ describe('GameState — rollDice and log bounding', () => {
     expect(log[MAX_LOG_ENTRIES - 1]!.id).toBe(rolled[MAX_LOG_ENTRIES + 4]);
   });
 });
+
+describe('GameState — clearHostSession and importSnapshot', () => {
+  let state: GameState;
+
+  beforeEach(() => {
+    state = makeState();
+  });
+
+  test('clearHostSession drops the key so a fresh session can start (auto-wipe)', () => {
+    state.setHostSessionKey('secret-key');
+    expect(state.hasHostSession()).toBe(true);
+
+    state.clearHostSession();
+
+    expect(state.hasHostSession()).toBe(false);
+    expect(state.checkHostKey('secret-key')).toBe(false);
+  });
+
+  test('clearHostSession leaves game state untouched (callers pair it with resetSession for a full wipe)', () => {
+    state.setHostSessionKey('secret-key');
+    addTestCharacter(state, { label: 'Alice' });
+    state.moveKeg('C1');
+    state.setTurn('blue');
+    state.rollDice();
+
+    state.clearHostSession();
+
+    expect(state.getCharacters()).toHaveLength(1);
+    expect(state.getKegCell()).toBe('C1');
+    expect(state.getCurrentTurn()).toBe('blue');
+    expect(state.getLog()).toHaveLength(2); // keg move + dice roll
+  });
+
+  test('importSnapshot replaces the whole state atomically and keeps host identity/key', () => {
+    state.setHostSessionKey('secret-key');
+    addTestCharacter(state, { label: 'Alice' }); // will be replaced
+    state.moveKeg('C1');
+    state.rollDice();
+
+    const snapshot = {
+      version: STATE_VERSION,
+      characters: [{ id: 'char_imported', label: 'Bob', cell: 'H3', team: 'blue' as const, image: VALID_IMAGE }],
+      keg: { cell: 'A1' },
+      currentTurn: 'red' as const,
+      log: [{ id: 'log_imported', ts: new Date().toISOString(), kind: 'move' as const, message: 'Bob moved to H3' }],
+    };
+
+    state.importSnapshot(snapshot);
+
+    expect(state.getCharacters()).toEqual([{ id: 'char_imported', label: 'Bob', cell: 'H3', team: 'blue', image: VALID_IMAGE }]);
+    expect(state.getKegCell()).toBe('A1');
+    expect(state.getCurrentTurn()).toBe('red');
+    expect(state.getLog()).toEqual([{ id: 'log_imported', ts: snapshot.log[0]!.ts, kind: 'move', message: 'Bob moved to H3' }]);
+    // Host identity and key are NOT touched by import (PLAN.md §8 — importer keeps their session).
+    expect(state.hasHostSession()).toBe(true);
+    expect(state.checkHostKey('secret-key')).toBe(true);
+  });
+
+  test('importSnapshot stores a copy — later mutation of the input does not leak into state', () => {
+    const snapshot = {
+      version: STATE_VERSION,
+      characters: [{ id: 'char_imported', cell: 'C2', team: null, image: VALID_IMAGE }],
+      keg: { cell: 'A1' },
+      currentTurn: null,
+      log: [],
+    };
+
+    state.importSnapshot(snapshot);
+    snapshot.characters[0]!.cell = 'H3'; // mutate the input after import
+    (snapshot as { keg: { cell: string } }).keg.cell = 'B2';
+
+    expect(state.getCharacters()[0]!.cell).toBe('C2');
+    expect(state.getKegCell()).toBe('A1');
+  });
+
+  test('importSnapshot rejects a non-object payload before touching state', () => {
+    addTestCharacter(state, { label: 'Alice' });
+    expect(() => state.importSnapshot(null as never)).toThrow(StateError);
+    expect(() => state.importSnapshot([1, 2] as never)).toThrow(StateError);
+    expect(state.getCharacters()).toHaveLength(1); // unchanged
+  });
+
+  test('importSnapshot rejects an unsupported version before touching state', () => {
+    addTestCharacter(state, { label: 'Alice' });
+    const bad = { version: 999, characters: [], keg: { cell: 'E2' }, currentTurn: null, log: [] };
+    expect(() => state.importSnapshot(bad as never)).toThrow(/unsupported snapshot version/);
+    expect(state.getCharacters()).toHaveLength(1); // unchanged
+  });
+
+  test('importSnapshot rejects malformed keg / turn / arrays before touching state', () => {
+    addTestCharacter(state, { label: 'Alice' });
+    const base = { version: STATE_VERSION, characters: [], keg: { cell: 'E2' }, currentTurn: null, log: [] };
+
+    expect(() => state.importSnapshot({ ...base, keg: { cell: 'Z9' } } as never)).toThrow(/keg/);
+    expect(() => state.importSnapshot({ ...base, currentTurn: 'green' } as never)).toThrow(/currentTurn/);
+    expect(() => state.importSnapshot({ ...base, characters: {} } as never)).toThrow(/characters and log arrays/);
+    expect(state.getCharacters()).toHaveLength(1); // unchanged
+  });
+});
