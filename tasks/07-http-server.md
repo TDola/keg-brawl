@@ -1,6 +1,6 @@
 # Task 07 — Express routes + server entry point
 
-**Status:** pending · **Depends on:** Tasks 02–06 (constants, grid, state, snapshot, socket)
+**Status:** done · **Depends on:** Tasks 02–06 (constants, grid, state, snapshot, socket)
 
 ## Goal
 Implement `src/http/routes.ts` and `src/server.ts` — Express static serving from `public/`, a health check route, and the wiring that ties everything together. The server runs directly from source via Node 26's native TypeScript support — no build step for the server.

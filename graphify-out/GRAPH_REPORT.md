@@ -1,17 +1,17 @@
-# Graph Report - keg-brawl  (2026-11-30)
+# Graph Report - keg-brawl  (2026-12-01)
 
 ## Corpus Check
-- 41 files · ~15,963 words
+- 46 files · ~23,872 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 2 file(s) not represented in the graph (top: (none) 2)
 
 ## Summary
-- 285 nodes · 330 edges · 38 communities (25 shown, 13 thin omitted)
-- Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS
+- 335 nodes · 452 edges · 38 communities (27 shown, 11 thin omitted)
+- Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 14 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `d2206e27`
+- Built from commit: `4e79da46`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -22,7 +22,9 @@
 - Task 01 — Verify baseline tooling
 - keg-brawl — detailed implementation plan (DRAFT for owner review)
 - constants.ts
+- state.ts
 - GameState
+- socket.ts
 - AGENTS.md — keg-brawl (root)
 - keg-brawl
 - client/AGENTS.md
@@ -51,41 +53,41 @@
 - keg-brawl — agent task list
 
 ## God Nodes (most connected - your core abstractions)
-1. `GameState` - 21 edges
-2. `StateError` - 16 edges
-3. `compilerOptions` - 13 edges
-4. `keg-brawl — detailed implementation plan` - 12 edges
-5. `compilerOptions` - 11 edges
-6. `validateSnapshot()` - 8 edges
-7. `AGENTS.md — keg-brawl (root)` - 8 edges
-8. `Team` - 7 edges
-9. `isValidCellId()` - 7 edges
-10. `scripts` - 6 edges
+1. `GameState` - 27 edges
+2. `setupSocketHandlers()` - 24 edges
+3. `StateError` - 20 edges
+4. `compilerOptions` - 13 edges
+5. `compilerOptions` - 12 edges
+6. `keg-brawl — detailed implementation plan` - 12 edges
+7. `isValidCellId()` - 9 edges
+8. `AGENTS.md — keg-brawl (root)` - 9 edges
+9. `scripts` - 8 edges
+10. `validateSnapshot()` - 8 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Character` --references--> `Team`  [EXTRACTED]
-  src/game/state.ts → shared/constants.ts
 - `GameState` --references--> `Team`  [EXTRACTED]
+  src/game/state.ts → shared/constants.ts
+- `Character` --references--> `Team`  [EXTRACTED]
   src/game/state.ts → shared/constants.ts
 - `Snapshot` --references--> `Team`  [EXTRACTED]
   src/game/state.ts → shared/constants.ts
+- `makeState()` --calls--> `GameState`  [EXTRACTED]
+  src/game/state.test.ts → src/game/state.ts
 - `requireCell()` --calls--> `isValidCellId()`  [EXTRACTED]
   src/game/state.ts → src/game/grid.ts
-- `validateCharacter()` --calls--> `isValidCellId()`  [EXTRACTED]
-  src/import-export/snapshot.ts → src/game/grid.ts
 
 ## Import Cycles
 - None detected.
 
-## Communities (38 total, 13 thin omitted)
+## Communities (38 total, 11 thin omitted)
 
 ### Community 0 - "package.json"
 Cohesion: 0.08
-Nodes (35): dependencies, express@^5.3.0, socket.io@^4.8.4, description, devDependencies, esbuild@^0.28.2, eslint@^10.16.0, react@^19.3.1 (+27 more)
+Nodes (34): description, devDependencies, esbuild@^0.28.2, eslint@^10.16.0, jest@^30.5.2, react@^19.3.1, react-dom@^19.3.1, @stylistic/eslint-plugin@^6.0.1 (+26 more)
 
 ### Community 1 - "scripts"
-Cohesion: 0.33
-Nodes (6): scripts, build, lint, lint-fix, start, typecheck
+Cohesion: 0.25
+Nodes (8): scripts, build, lint, start, test, test:coverage, test:watch, typecheck
 
 ### Community 2 - "compilerOptions"
 Cohesion: 0.13
@@ -100,24 +102,32 @@ Cohesion: 0.13
 Nodes (14): 10. File-by-file implementation order (after plan approval), 12. Decisions & remaining items (owner-confirmed, Nov 2026), 1. Goals & non-goals, 2. Tech stack (confirmed via web search, Nov 2026), 3. Grid model, 4. State model (in memory, server-side source of truth), 5. Host flow & session key, 6. Character portraits & image handling (+6 more)
 
 ### Community 7 - "constants.ts"
-Cohesion: 0.16
-Nodes (14): CELL_ID_PATTERN, EVENTS, GOAL_CELLS, GRID_COLS, GRID_ROWS, LOG_KINDS, LogKind, TEAMS (+6 more)
+Cohesion: 0.20
+Nodes (15): CELL_ID_PATTERN, EVENTS, GOAL_CELLS, GRID_COLS, GRID_ROWS, LOG_KINDS, LogKind, TEAMS (+7 more)
+
+### Community 8 - "state.ts"
+Cohesion: 0.13
+Nodes (24): Team, AddCharacterInput, Character, IMAGE_URL_PATTERN, LABEL_MAX_LENGTH, LogEntry, MAX_LOG_ENTRIES, nameOf() (+16 more)
 
 ### Community 9 - "GameState"
+Cohesion: 0.13
+Nodes (10): GameState, newId(), normalizeLabel(), requireCell(), requireImage(), StateError, setupSocketHandlers(), broadcastSnapshot() (+2 more)
+
+### Community 10 - "socket.ts"
 Cohesion: 0.10
-Nodes (25): Team, isValidCellId(), AddCharacterInput, Character, GameState, IMAGE_URL_PATTERN, LABEL_MAX_LENGTH, LogEntry (+17 more)
+Nodes (19): dependencies, express@^5.3.0, socket.io@^4.8.4, express, socket.io, PUBLIC_DIR, registerRoutes(), HOST_DISCONNECT_TIMEOUT_MS (+11 more)
 
 ### Community 14 - "AGENTS.md — keg-brawl (root)"
-Cohesion: 0.22
-Nodes (8): AGENTS.md — keg-brawl (root), Folder map, Hard rules for agents, How to work here, Native TypeScript (Node 26) — how server code must be written, Run & test workflow (required — do not skip), Visual reference (rough design — not authoritative), What the project is
+Cohesion: 0.11
+Nodes (18): AGENTS.md — keg-brawl (root), Asynchronous code (jestjs.io/docs/asynchronous), Example test (state.ts), Folder map, Hard rules for agents, How to work here, Jest 30.5 key patterns (from official docs), Matchers (jestjs.io/docs/using-matchers) (+10 more)
 
 ### Community 15 - "keg-brawl"
 Cohesion: 0.33
 Nodes (5): Deployment modes, keg-brawl, Run & test, Stack (planned, confirmed Nov 2026), Status
 
 ### Community 24 - "compilerOptions"
-Cohesion: 0.15
-Nodes (12): compilerOptions, allowImportingTsExtensions, erasableSyntaxOnly, module, moduleResolution, noEmit, skipLibCheck, strict (+4 more)
+Cohesion: 0.14
+Nodes (13): compilerOptions, allowImportingTsExtensions, erasableSyntaxOnly, isolatedModules, module, moduleResolution, noEmit, skipLibCheck (+5 more)
 
 ### Community 25 - "Task 02 — Shared constants module"
 Cohesion: 0.33
@@ -180,16 +190,22 @@ Cohesion: 0.40
 Nodes (4): How to work here — read this first, keg-brawl — agent task list, Rules that apply to every task, Task list (in order)
 
 ## Knowledge Gaps
-- **13 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **11 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
+- **Why does `socket.io` connect `socket.ts` to `package.json`?**
+  _High betweenness centrality (0.064) - this node is a cross-community bridge._
+- **Are the 13 inferred relationships involving `setupSocketHandlers()` (e.g. with `.addCharacter()` and `.checkHostKey()`) actually correct?**
+  _`setupSocketHandlers()` has 13 INFERRED edges - model-reasoned connections that need verification._
 - **Should `package.json` be split into smaller, more focused modules?**
-  _Cohesion score 0.07657657657657657 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.07936507936507936 - nodes in this community are weakly interconnected._
+- **Why does `GameState` connect `GameState` to `state.ts`, `socket.ts`?**
+  _High betweenness centrality (0.034) - this node is a cross-community bridge._
 - **Should `compilerOptions` be split into smaller, more focused modules?**
   _Cohesion score 0.13333333333333333 - nodes in this community are weakly interconnected._
+- **Why does `setupSocketHandlers()` connect `GameState` to `state.ts`, `socket.ts`?**
+  _High betweenness centrality (0.025) - this node is a cross-community bridge._
 - **Should `keg-brawl — detailed implementation plan (DRAFT for owner review)` be split into smaller, more focused modules?**
   _Cohesion score 0.13333333333333333 - nodes in this community are weakly interconnected._
-- **Should `GameState` be split into smaller, more focused modules?**
-  _Cohesion score 0.09528214616096208 - nodes in this community are weakly interconnected._

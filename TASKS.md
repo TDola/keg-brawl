@@ -20,7 +20,7 @@ This is a series of small, cohesive tasks for building the project from `PLAN.md
 - [x] **Task 04** — In-memory game state + validation: `tasks/04-game-state.md`
 - [x] **Task 05** — Import/export snapshot encode/decode + validation: `tasks/05-snapshot-codec.md`
 - [x] **Task 06** — Socket.io wiring (session key flow, host role, events): `tasks/06-socket-wiring.md`
-- [ ] **Task 07** — Express routes + server entry point: `tasks/07-http-server.md`
+- [x] **Task 07** — Express routes + server entry point: `tasks/07-http-server.md`
 - [ ] **Task 08** — Client shell (index.html, CSS, grid layout): `tasks/08-client-shell.md`
 - [ ] **Task 09** — Client socket wiring + session key prompt flow: `tasks/09-client-session-flow.md`
 - [ ] **Task 10** — Client grid rendering + drag & drop snap-to-grid: `tasks/10-client-drag-drop.md`
