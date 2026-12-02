@@ -30,13 +30,13 @@ Non-goals (for now):
 | Node.js | 26 LTS 'Lithium' (v26.13.1 as of Nov 2026); `engines: >=26` in package.json, `.nvmrc` = 26 |
 | TypeScript | **^6.0.2** — pinned to the 6.x line on purpose: TS 7.x (latest tag 7.0.2) is a Go-native rewrite with no programmatic API and is not supported by `typescript-eslint` yet (peer range `>=4.8.4 <6.1.0`). Revisit when linting support lands. Used for typechecking (`tsc --noEmit`, strict) and linting only — the server does NOT need it to run: Node 26 executes TypeScript directly via built-in type stripping (stable since v25.2/v24.12). |
 | Express | 5.3.0 — HTTP server + static file serving from `public/` |
-| socket.io | 4.8.4 — realtime sync between host and viewers (server serves its own client bundle at `/socket.io/socket.io.js`, so no separate npm client dep is needed) |
+| socket.io + socket.io-client | 4.8.4 (@latest) — realtime sync between host and viewers; the server uses `socket.io` (runtime dependency) and the browser client imports `socket.io-client` from npm (devDependency, bundled at build time by esbuild like React — never imported by the server). socket.io is an npm package on both sides: it is NOT loaded via an external script tag / CDN reference or the server's `/socket.io/socket.io.js` endpoint |
 | React | 19.3.1 + react-dom 19.3.1 (client UI, devDependencies — bundled at build time by esbuild and never imported by the server); @types/react ^19.3.3 + @types/react-dom ^19.3.0 for types |
 | esbuild | 0.28.2 — bundles the React client from `client/` into `public/dist/bundle.js` (single dev dependency, no framework build tooling) |
 | ESLint | 10.16.0 + typescript-eslint ^8.74.0 — flat config (`eslint.config.js`); lints both server and client TS |
 | Other deps | None beyond the above. Keep it that way unless this plan is updated first. |
 
-Build/run: **the server runs directly from source** via Node's native TypeScript support — `node src/server.ts`, no compile step and no `dist/` output (Node 26 type stripping; relative imports must include the explicit `.ts` extension and only erasable syntax is allowed). The client is bundled with esbuild into `public/dist/bundle.js` and served by Express as a static asset. No other build tooling (no Vite/webpack/etc.) — keep it minimal.
+Build/run: **the server runs directly from source** via Node's native TypeScript support — `node src/server.ts`, no compile step and no `dist/` output (Node 26 type stripping; relative imports must include the explicit `.ts` extension and only erasable syntax is allowed). The client is bundled with esbuild into `public/dist/bundle.js` and served by Express as a static asset; the npm-bundled `socket.io-client` ships inside that bundle (no external script tag / CDN reference). No other build tooling (no Vite/webpack/etc.) — keep it minimal.
 
 Hosting: Render free web service (Node) for the hosted mode. Free tier sleeps after inactivity and has no persistent disk — fine, since state is in memory anyway. Websockets work on Render; socket.io handles the upgrade behind their proxy. `PORT` comes from the environment (Render sets it).
 

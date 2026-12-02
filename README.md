@@ -8,7 +8,7 @@ A very basic online grid game written in TypeScript. A single host controls a 3x
 - Node 26 runs the server directly from TypeScript source via built-in type stripping (no compile step, no `dist/` output) — relative imports must include the explicit `.ts` extension and only erasable syntax is allowed
 - TypeScript ^6.0.2 — pinned to 6.x because TS 7.x lacks a programmatic API and is not supported by `typescript-eslint` yet; used for typechecking (`tsc --noEmit`) and linting, not for building the server
 - Express 5.3.0 (HTTP server + static file serving from `public/`)
-- socket.io 4.8.4 (realtime sync between host and viewers; the server serves its own client bundle, so no separate npm client dep)
+- socket.io + socket.io-client 4.8.4 (@latest; realtime sync between host and viewers — the server uses `socket.io`, the browser client imports `socket.io-client` from npm and bundles it with esbuild into `public/dist/bundle.js`; never loaded via an external script tag / CDN reference or the server's `/socket.io/socket.io.js` endpoint)
 - React 19.3.1 + react-dom 19.3.1 (browser UI; devDependencies — bundled at build time, never imported by the server), bundled with esbuild 0.28.2 into `public/dist/bundle.js`
 - ESLint 10.16.0 + typescript-eslint ^8.74.0 (flat config) for linting
 - No other runtime dependencies — keep it that way unless PLAN.md is updated first

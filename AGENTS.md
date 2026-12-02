@@ -8,7 +8,7 @@ A single host controls a 3x8 grid (rows labeled 1–3 vertically, columns A–H 
 
 ## Hard rules for agents
 
-1. **Do not add dependencies** beyond what's listed in PLAN.md §2 (Express, socket.io, React + react-dom, TypeScript/esbuild/ESLint dev tooling) or this file's Unit testing section (Jest 30.5 + ts-jest) without updating `PLAN.md` first and getting explicit approval. The goal is a small, free-hostable Node 26 app with minimal moving parts.
+1. **Do not add dependencies** beyond what's listed in PLAN.md §2 (Express, socket.io + socket.io-client, React + react-dom, TypeScript/esbuild/ESLint dev tooling) or this file's Unit testing section (Jest 30.5 + ts-jest) without updating `PLAN.md` first and getting explicit approval. The goal is a small, free-hostable Node 26 app with minimal moving parts.
 2. **Host authority:** only the host may mutate game state or move characters. Viewers are read-only; they receive broadcasts from the server. Never let client input bypass this — all mutations go through the server and are validated there.
 3. **No code before the plan is approved.** The repo currently contains structure, placeholders, and `PLAN.md` only. Do not implement game logic until the owner signs off on the plan (the plan is finalized — see PLAN.md §12).
 4. Keep state in memory (no database) unless the plan changes that decision. Persistence across restarts comes from base64 import/export, not a DB.
@@ -28,7 +28,7 @@ A single host controls a 3x8 grid (rows labeled 1–3 vertically, columns A–H 
 | `src/net/socket.ts` | socket.io wiring: client connection flow (IP/port prompt when external), session key flow, host role, event handlers calling into state.ts, broadcasts to viewers. Permissive CORS; bind 0.0.0.0 by default with `HOST` env override. Placeholder. |
 | `src/import-export/snapshot.ts` | Base64 encode/decode of the full game state (including image data URLs, currentTurn, bounded log — NOT the session key); validation on import. Pure module. Placeholder. |
 | `src/http/routes.ts` | Express routes: static file serving from `public/`, health check (`GET /healthz`). Thin handlers delegating to game/import-export modules. Placeholder. |
-| `client/` | React + TypeScript source for the browser app (bundled by esbuild into `public/dist/bundle.js`): page shell, grid rendering with snap-to-grid drag & drop, host controls vs guest read-only view, player CRUD panel, dice button, import/export text areas (host only), auto-updating log at the bottom. Placeholders for now. |
+| `client/` | React + TypeScript source for the browser app (bundled by esbuild into `public/dist/bundle.js`; imports `socket.io-client` from npm — never an external script tag / CDN reference): page shell, grid rendering with snap-to-grid drag & drop, host controls vs guest read-only view, player CRUD panel, dice button, import/export text areas (host only), auto-updating log at the bottom. Placeholders for now. |
 | `public/` | Static assets served by Express: `index.html` shell, `css/style.css`, and built output in `dist/bundle.js` (generated — do not edit by hand). Placeholder files only for now. |
 | `shared/constants.ts` | Constants shared between server and browser (grid labels, cell id format, event names). Dependency-free; imported by both sides. Placeholder. |
 | `PLAN.md` | The detailed implementation plan — the source of truth for what gets built and in what order. Build it with the owner before coding. |
@@ -45,7 +45,7 @@ These images are a **rough design reference only** — PLAN.md remains the sourc
 
 **You must be able to run and see what you are building before calling a step done. This is mandatory, not optional.** Build in small steps and test after each one:
 
-1. `npm install` — installs dependencies from package.json (Express + socket.io at runtime; React/esbuild/TypeScript/ESLint as dev tooling). Requires Node 26+ (see `.nvmrc` / engines). If this fails, fix it before doing anything else.
+1. `npm install` — installs dependencies from package.json (Express + socket.io at runtime; React, socket.io-client, esbuild/TypeScript/ESLint as dev tooling). Requires Node 26+ (see `.nvmrc` / engines). If this fails, fix it before doing anything else.
 2. `npm run build` — bundles the client with esbuild into `public/dist/bundle.js`. The server needs **no** build step: Node 26 runs TypeScript directly (see Native TypeScript below). If this fails, fix it before doing anything else.
 3. `npm start` — runs the server from source at `http://localhost:3000` (default port; Render sets its own `PORT`). The app is then available in a browser or via curl.
 4. Verify by actually running it:
