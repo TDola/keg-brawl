@@ -1,17 +1,17 @@
-# Graph Report - keg-brawl  (2026-12-01)
+# Graph Report - keg-brawl  (2026-12-03)
 
 ## Corpus Check
-- 46 files · ~23,872 words
+- 46 files · ~24,840 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 2 file(s) not represented in the graph (top: (none) 2)
 
 ## Summary
-- 335 nodes · 452 edges · 38 communities (27 shown, 11 thin omitted)
+- 340 nodes · 468 edges · 36 communities (27 shown, 9 thin omitted)
 - Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 14 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `4e79da46`
+- Built from commit: `2a58df66`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -71,19 +71,19 @@
   src/game/state.ts → shared/constants.ts
 - `Snapshot` --references--> `Team`  [EXTRACTED]
   src/game/state.ts → shared/constants.ts
-- `makeState()` --calls--> `GameState`  [EXTRACTED]
-  src/game/state.test.ts → src/game/state.ts
 - `requireCell()` --calls--> `isValidCellId()`  [EXTRACTED]
   src/game/state.ts → src/game/grid.ts
+- `validateCharacter()` --calls--> `isValidCellId()`  [EXTRACTED]
+  src/import-export/snapshot.ts → src/game/grid.ts
 
 ## Import Cycles
 - None detected.
 
-## Communities (38 total, 11 thin omitted)
+## Communities (36 total, 9 thin omitted)
 
 ### Community 0 - "package.json"
 Cohesion: 0.08
-Nodes (34): description, devDependencies, esbuild@^0.28.2, eslint@^10.16.0, jest@^30.5.2, react@^19.3.1, react-dom@^19.3.1, @stylistic/eslint-plugin@^6.0.1 (+26 more)
+Nodes (36): description, devDependencies, esbuild@^0.28.2, eslint@^10.16.0, jest@^30.5.2, react@^19.3.1, react-dom@^19.3.1, socket.io-client@^4.8.4 (+28 more)
 
 ### Community 1 - "scripts"
 Cohesion: 0.25
@@ -102,16 +102,16 @@ Cohesion: 0.13
 Nodes (14): 10. File-by-file implementation order (after plan approval), 12. Decisions & remaining items (owner-confirmed, Nov 2026), 1. Goals & non-goals, 2. Tech stack (confirmed via web search, Nov 2026), 3. Grid model, 4. State model (in memory, server-side source of truth), 5. Host flow & session key, 6. Character portraits & image handling (+6 more)
 
 ### Community 7 - "constants.ts"
-Cohesion: 0.20
-Nodes (15): CELL_ID_PATTERN, EVENTS, GOAL_CELLS, GRID_COLS, GRID_ROWS, LOG_KINDS, LogKind, TEAMS (+7 more)
+Cohesion: 0.15
+Nodes (20): App(), cellClassName(), cellId(), MARKER_COLS, container, CELL_ID_PATTERN, EVENTS, GOAL_CELLS (+12 more)
 
 ### Community 8 - "state.ts"
-Cohesion: 0.13
-Nodes (24): Team, AddCharacterInput, Character, IMAGE_URL_PATTERN, LABEL_MAX_LENGTH, LogEntry, MAX_LOG_ENTRIES, nameOf() (+16 more)
+Cohesion: 0.16
+Nodes (21): Team, AddCharacterInput, Character, IMAGE_URL_PATTERN, LABEL_MAX_LENGTH, LogEntry, MAX_LOG_ENTRIES, Snapshot (+13 more)
 
 ### Community 9 - "GameState"
-Cohesion: 0.13
-Nodes (10): GameState, newId(), normalizeLabel(), requireCell(), requireImage(), StateError, setupSocketHandlers(), broadcastSnapshot() (+2 more)
+Cohesion: 0.11
+Nodes (13): GameState, nameOf(), newId(), normalizeLabel(), requireCell(), requireImage(), rollD6(), addTestCharacter() (+5 more)
 
 ### Community 10 - "socket.ts"
 Cohesion: 0.10
@@ -190,19 +190,19 @@ Cohesion: 0.40
 Nodes (4): How to work here — read this first, keg-brawl — agent task list, Rules that apply to every task, Task list (in order)
 
 ## Knowledge Gaps
-- **11 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **9 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `socket.io` connect `socket.ts` to `package.json`?**
-  _High betweenness centrality (0.064) - this node is a cross-community bridge._
+  _High betweenness centrality (0.055) - this node is a cross-community bridge._
 - **Are the 13 inferred relationships involving `setupSocketHandlers()` (e.g. with `.addCharacter()` and `.checkHostKey()`) actually correct?**
   _`setupSocketHandlers()` has 13 INFERRED edges - model-reasoned connections that need verification._
 - **Should `package.json` be split into smaller, more focused modules?**
-  _Cohesion score 0.07936507936507936 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.07539118065433854 - nodes in this community are weakly interconnected._
 - **Why does `GameState` connect `GameState` to `state.ts`, `socket.ts`?**
-  _High betweenness centrality (0.034) - this node is a cross-community bridge._
+  _High betweenness centrality (0.035) - this node is a cross-community bridge._
 - **Should `compilerOptions` be split into smaller, more focused modules?**
   _Cohesion score 0.13333333333333333 - nodes in this community are weakly interconnected._
 - **Why does `setupSocketHandlers()` connect `GameState` to `state.ts`, `socket.ts`?**
