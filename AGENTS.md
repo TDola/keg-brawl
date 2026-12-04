@@ -17,6 +17,7 @@ A single host controls a 3x8 grid (rows labeled 1–3 vertically, columns A–H 
 7. When you add a feature, update this file (or the relevant subfolder AGENTS.md) if it changes how agents should work in that area.
 8. **You must run and test your work before calling it done** — see the Run & test workflow below. Never claim something works that you did not verify; if a check cannot be performed in your environment, say so explicitly and hand it to the owner or next agent instead of pretending it passed.
 9. **Every pure module (src/game, src/import-export, shared) must have unit tests** written with Jest 30.5 before the step is marked done — and those tests must achieve **>90% coverage** (branches/functions/lines/statements). Tests must cover happy paths, edge cases, and error paths. See the Unit testing section below for Jest 30.5 patterns.
+10. **Stop what you start; clean up stale servers.** If you start the service yourself to run tests (`npm start` / `node src/server.ts`), end it when you are done — do not leave a server running on port 3000 for the next agent or the owner to find. If one is already running when you arrive and looks like a leftover from another agent, you have permission to kill it before starting your own (see "Starting and stopping the service during tests" below).
 
 ## Folder map
 
@@ -58,6 +59,11 @@ These images are a **rough design reference only** — PLAN.md remains the sourc
 8. Test each change against the manual end-to-end checklist in PLAN.md §10 (host join → CRUD → move → keg over portraits → turn glow → dice roll + log entry → refresh as host with key re-entry → guest sync → export/import round trip).
 
 **Small steps:** implement one planned step at a time, run/test after each, then move on. Do not batch multiple untested changes together. If you get stuck, stop and report rather than pushing forward with broken code.
+
+### Starting and stopping the service during tests
+
+- **If you start the service yourself** — `npm start` or `node src/server.ts` — **stop it when you are done** with testing. Kill your own process before finishing; do not leave a stray server running on port 3000 (or whatever `PORT` is set to) for the next agent or the owner to find.
+- **If the service is already running** when you arrive — e.g. something responds at `http://localhost:3000/healthz`, or a process like `node src/server.ts` / `npm start` is listening on port 3000 — it may be a leftover from another agent. **You have permission to kill it** and start fresh, in case another agent left it running by mistake. Check what's actually listening first (e.g. `lsof -i :3000` or `ps aux | grep 'src/server.ts'`); if it looks like this project's server, stop it before starting your own.
 
 ## Native TypeScript (Node 26) — how server code must be written
 

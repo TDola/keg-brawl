@@ -11,6 +11,7 @@ This is a series of small, cohesive tasks for building the project from `PLAN.md
 5. **Never add dependencies** beyond PLAN.md §2 without updating `PLAN.md` first and getting explicit approval.
 6. Run/test per AGENTS.md: `npm install` → `npm run build` → `npm start` → curl `/healthz` / open the app in a browser if available; `npm run typecheck` and `npm run lint` must pass before you call a step done. For pure-module tasks (Tasks 02–05), `npm run test` must also pass and `npm run test:coverage` must show **>90% coverage** — see the Unit testing section in root AGENTS.md.
 7. If you get stuck, stop and report rather than pushing forward with broken code.
+8. **Service lifecycle during tests:** if you start the service yourself (`npm start` / `node src/server.ts`) to run or verify your work, end it when you are done — do not leave a server running on port 3000 for the next agent or the owner to find. If one is already running and looks like a leftover from another agent, you have permission to kill it before starting your own (see root AGENTS.md §Run & test workflow).
 
 ## Task list (in order)
 
@@ -22,7 +23,7 @@ This is a series of small, cohesive tasks for building the project from `PLAN.md
 - [x] **Task 06** — Socket.io wiring (session key flow, host role, events): `tasks/06-socket-wiring.md`
 - [x] **Task 07** — Express routes + server entry point: `tasks/07-http-server.md`
 - [x] **Task 08** — Client shell (index.html, CSS, grid layout): `tasks/08-client-shell.md`
-- [ ] **Task 09** — Client socket wiring + session key prompt flow: `tasks/09-client-session-flow.md`
+- [x] **Task 09** — Client socket wiring + session key prompt flow: `tasks/09-client-session-flow.md`
 - [ ] **Task 10** — Client grid rendering + drag & drop snap-to-grid: `tasks/10-client-drag-drop.md`
 - [ ] **Task 11** — Client player CRUD panel + image downscale: `tasks/11-client-crud-panel.md`
 - [ ] **Task 12** — Client turn control, dice button, log (+ session reset): `tasks/12-client-turn-dice-log.md`
