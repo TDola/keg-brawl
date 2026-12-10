@@ -25,7 +25,7 @@ This is a series of small, cohesive tasks for building the project from `PLAN.md
 - [x] **Task 08** — Client shell (index.html, CSS, grid layout): `tasks/08-client-shell.md`
 - [x] **Task 09** — Client socket wiring + session key prompt flow: `tasks/09-client-session-flow.md`
 - [x] **Task 10** — Client grid rendering + drag & drop snap-to-grid: `tasks/10-client-drag-drop.md`
-- [ ] **Task 11** — Client player CRUD panel + image downscale: `tasks/11-client-crud-panel.md`
+- [x] **Task 11** — Client player CRUD panel + image downscale: `tasks/11-client-crud-panel.md`
 - [ ] **Task 12** — Client turn control, dice button, log (+ session reset): `tasks/12-client-turn-dice-log.md`
 - [ ] **Task 13** — Client export/import UI: `tasks/13-client-export-import.md`
 - [ ] **Task 14** — Manual end-to-end test checklist: `tasks/14-e2e-test.md`

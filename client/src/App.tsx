@@ -1,5 +1,5 @@
 // App.tsx — top-level component: connection state machine + session key flow + host actions.
-// Renders the board shell from Task 08, characters/keg via BoardGrid (Task 10), and shows live connection/session status. Log renders in a later task (12); this file wires the socket and the session flow only.
+// Renders the board shell from Task 08, characters/keg via BoardGrid (Task 10), the host-only player CRUD panel (Task 11), and shows live connection/session status. Log renders in a later task (12); this file wires the socket and the session flow only.
 import { useEffect, useRef, useState } from 'react';
 import type { Socket } from 'socket.io-client';
 import { io } from 'socket.io-client';
@@ -10,6 +10,8 @@ import { loadStoredServerUrl, saveServerUrl, clearStoredServerUrl } from './lib/
 import ServerPrompt from './components/ServerPrompt.tsx';
 import SessionKeyPrompt from './components/SessionKeyPrompt.tsx';
 import BoardGrid from './components/BoardGrid.tsx';
+import PlayerPanel from './components/PlayerPanel.tsx';
+import type { PlayerAddInput, PlayerUpdateInput } from './components/PlayerPanel.tsx';
 
 const PROBE_TIMEOUT_MS = 3000; // same-origin probe backstop — external hosting fails fast via connect_error (PLAN §2 #1)
 const CONNECT_TIMEOUT_MS = 10000; // external target — surface failures in ~10s instead of the default 20s
@@ -248,6 +250,45 @@ export default function App() {
     }
   }
 
+
+  // --- host actions (Task 11) — CRUD mutations are sent to the server; it validates and re-broadcasts ───────────────
+
+  async function handlePlayerAdd(input: PlayerAddInput): Promise<string | null> {
+    const socket = socketRef.current;
+    if (!socket || !isHost) {
+      return 'Not connected — host only'; // defensive gate — guests never mutate state from the client
+    }
+    const ack = await emitWithAck<{ ok?: boolean; error?: string }>(socket, EVENTS.PLAYER_ADD, input); // server validates (occupied cells rejected) and re-broadcasts — never applied client-side as truth
+    if (!ack || !ack.ok) {
+      return ack?.error ?? 'No response from server — add rejected';
+    }
+    return null; // success — the re-broadcast snapshot is the source of truth for what changed
+  }
+
+  async function handlePlayerUpdate(id: string, input: PlayerUpdateInput): Promise<string | null> {
+    const socket = socketRef.current;
+    if (!socket || !isHost) {
+      return 'Not connected — host only'; // defensive gate — guests never mutate state from the client
+    }
+    const ack = await emitWithAck<{ ok?: boolean; error?: string }>(socket, EVENTS.PLAYER_UPDATE, { id, ...input }); // server picks label/image/team explicitly (Task 04) — never applied client-side as truth
+    if (!ack || !ack.ok) {
+      return ack?.error ?? 'No response from server — update rejected';
+    }
+    return null; // success — the re-broadcast snapshot is the source of truth for what changed
+  }
+
+  async function handlePlayerRemove(id: string): Promise<string | null> {
+    const socket = socketRef.current;
+    if (!socket || !isHost) {
+      return 'Not connected — host only'; // defensive gate — guests never mutate state from the client
+    }
+    const ack = await emitWithAck<{ ok?: boolean; error?: string }>(socket, EVENTS.PLAYER_REMOVE, { id }); // server validates and re-broadcasts — CRUD actions are NOT logged for viewers (Task 11 spec)
+    if (!ack || !ack.ok) {
+      return ack?.error ?? 'No response from server — remove rejected';
+    }
+    return null; // success — the re-broadcast snapshot is the source of truth for what changed
+  }
+
   // --- render helpers -----------------------------------------------------------
 
   function connectionLine(): string {
@@ -339,6 +380,10 @@ export default function App() {
           </p>
         ) : null}
       </main>
+
+      {isHost ? (
+        <PlayerPanel characters={snapshot?.characters ?? null} onAdd={handlePlayerAdd} onUpdate={handlePlayerUpdate} onRemove={handlePlayerRemove} /> // host-only — guests never see controls or mutate anything (PLAN §7)
+      ) : null}
 
       <footer className="status-bar">
         <span>{connectionLine()}</span>

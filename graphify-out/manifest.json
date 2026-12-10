@@ -1,8 +1,8 @@
 {
   "client/src/App.tsx": {
-    "mtime": 1796911121.2548292,
-    "seen": 1796912050.9667423,
-    "ast_hash": "15846ef26c5f07abbe0b24c72ad70581",
+    "mtime": 1796922356.4906404,
+    "seen": 1796928454.3402987,
+    "ast_hash": "ca4b128bc9a9154c3a268d848abf0c6b",
     "semantic_hash": ""
   },
   "client/src/main.tsx": {
@@ -150,15 +150,15 @@
     "semantic_hash": ""
   },
   "public/css/style.css": {
-    "mtime": 1796861546.6014137,
-    "seen": 1796912050.9667768,
-    "ast_hash": "17e23e779de430fdfbf6d40c07018bfe",
+    "mtime": 1796924608.3617525,
+    "seen": 1796928454.340342,
+    "ast_hash": "4956d0d32e4891ceabda2303a040f3d2",
     "semantic_hash": ""
   },
   "TASKS.md": {
-    "mtime": 1796909356.5720267,
-    "seen": 1796912050.9668062,
-    "ast_hash": "0469008e2444c13df4b2791d75802eb9",
+    "mtime": 1796928390.8351848,
+    "seen": 1796928454.3403714,
+    "ast_hash": "f633dcf70afa21e0501059c784d4dfe5",
     "semantic_hash": ""
   },
   "tasks/01-verify-baseline.md": {
@@ -321,6 +321,24 @@
     "mtime": 1796406668.3902345,
     "seen": 1796912050.9667592,
     "ast_hash": "e1791f792f34dbde5e7bee09e739d0bd",
+    "semantic_hash": ""
+  },
+  "client/src/components/ImageField.tsx": {
+    "mtime": 1796920427.778453,
+    "seen": 1796928454.3403134,
+    "ast_hash": "f0aa7f8d87a6fb1a710abd7a1822975d",
+    "semantic_hash": ""
+  },
+  "client/src/components/PlayerPanel.tsx": {
+    "mtime": 1796921783.8363626,
+    "seen": 1796928454.3403156,
+    "ast_hash": "2cbf03d866661a6205b894735cad387f",
+    "semantic_hash": ""
+  },
+  "client/src/lib/imageDownscale.ts": {
+    "mtime": 1796920083.1741502,
+    "seen": 1796928454.340324,
+    "ast_hash": "8845c4bc94136d4dbdfc1e0b9b07e982",
     "semantic_hash": ""
   },
   "package-lock.json": {

@@ -358,3 +358,205 @@ body {
   cursor: pointer;
   padding: 0 4px;
 }
+
+/* --- Player CRUD panel (Task 11) — host-only controls; guests never see this ---- */
+
+.player-panel {
+  width: min(920px, 100%);
+  background: #141414;
+  border: 1px solid #333;
+  border-radius: 8px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.player-panel__title {
+  margin: 0;
+  font-size: 1rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #ffd166;
+}
+
+.player-panel__subtitle {
+  margin: 0;
+  font-size: 0.85rem;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #aaa;
+}
+
+.player-panel__error {
+  margin: 0;
+  padding: 8px 12px;
+  background: #2a1414;
+  border: 1px solid #e60000;
+  border-radius: 6px;
+  color: #ff9d9d;
+  font-size: 0.85rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.player-panel__waiting,
+.player-panel__hint {
+  margin: 0;
+  color: #aaa;
+  font-size: 0.85rem;
+}
+
+.player-panel__add {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #222;
+}
+
+.player-panel__name {
+  background: #000;
+  border: 1px solid #444;
+  border-radius: 6px;
+  color: #fff;
+  padding: 8px 10px;
+  font-size: 0.95rem;
+  flex: 1;
+}
+
+.player-panel__team,
+.player-panel__cell {
+  background: #000;
+  border: 1px solid #444;
+  border-radius: 6px;
+  color: #fff;
+  padding: 8px 10px;
+  font-size: 0.9rem;
+}
+
+.player-panel__cell {
+  width: auto;
+}
+
+/* --- image field (file input + clipboard paste) -------------------------------- */
+
+.image-field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.image-field__picker {
+  cursor: pointer;
+  border: 1px solid #444;
+  background: #222;
+  color: #fff;
+  padding: 8px 14px;
+  border-radius: 6px;
+  font-size: 0.9rem;
+}
+
+.image-field__picker:hover {
+  background: #2a2a2a;
+}
+
+.image-field__hint {
+  color: #888;
+  font-size: 0.8rem;
+}
+
+.image-field__preview {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.image-field__preview img {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+  background: #000;
+  border: 1px solid #333;
+  border-radius: 4px;
+}
+
+/* --- existing players list ------------------------------------------------------ */
+
+.player-panel__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.player-panel__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-top: 1px solid #222;
+}
+
+.player-panel__empty {
+  color: #888;
+  font-size: 0.85rem;
+  padding: 4px 0;
+}
+
+.player-panel__thumb {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  background: #000;
+  border: 1px solid #333;
+  border-radius: 4px;
+}
+
+.player-panel__row-name {
+  flex: 1;
+  font-size: 0.9rem;
+  color: #fff;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.player-panel__team-badge {
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 4px;
+  border: 1px solid #444;
+  color: #aaa;
+}
+
+.player-panel__team-badge--red {
+  color: #ff9d9d;
+  border-color: #e60000;
+}
+
+.player-panel__team-badge--blue {
+  color: #8ecbff;
+  border-color: #1f6feb;
+}
+
+.player-panel__remove {
+  color: #ff9d9d;
+  border-color: #e60000;
+}
+
+/* --- inline edit row ---------------------------------------------------------- */
+
+.player-panel__edit {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  width: 100%;
+}
