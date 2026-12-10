@@ -1,17 +1,17 @@
-# Graph Report - keg-brawl  (2026-12-03)
+# Graph Report - keg-brawl  (2026-12-10)
 
 ## Corpus Check
-- 46 files · ~24,840 words
+- 51 files · ~29,473 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 2 file(s) not represented in the graph (top: (none) 2)
 
 ## Summary
-- 340 nodes · 468 edges · 36 communities (27 shown, 9 thin omitted)
-- Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 14 edges (avg confidence: 0.85)
+- 399 nodes · 577 edges · 37 communities (28 shown, 9 thin omitted)
+- Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 18 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `2a58df66`
+- Built from commit: `e299e953`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -20,9 +20,10 @@
 - scripts
 - compilerOptions
 - Task 01 — Verify baseline tooling
+- App
+- BoardGrid.tsx
 - keg-brawl — detailed implementation plan (DRAFT for owner review)
 - constants.ts
-- state.ts
 - GameState
 - socket.ts
 - AGENTS.md — keg-brawl (root)
@@ -54,15 +55,15 @@
 
 ## God Nodes (most connected - your core abstractions)
 1. `GameState` - 27 edges
-2. `setupSocketHandlers()` - 24 edges
-3. `StateError` - 20 edges
-4. `compilerOptions` - 13 edges
-5. `compilerOptions` - 12 edges
-6. `keg-brawl — detailed implementation plan` - 12 edges
-7. `isValidCellId()` - 9 edges
-8. `AGENTS.md — keg-brawl (root)` - 9 edges
-9. `scripts` - 8 edges
-10. `validateSnapshot()` - 8 edges
+2. `App()` - 25 edges
+3. `setupSocketHandlers()` - 24 edges
+4. `StateError` - 20 edges
+5. `compilerOptions` - 13 edges
+6. `compilerOptions` - 12 edges
+7. `keg-brawl — detailed implementation plan` - 12 edges
+8. `BoardGrid()` - 9 edges
+9. `AGENTS.md — keg-brawl (root)` - 9 edges
+10. `isValidCellId()` - 9 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `GameState` --references--> `Team`  [EXTRACTED]
@@ -71,19 +72,19 @@
   src/game/state.ts → shared/constants.ts
 - `Snapshot` --references--> `Team`  [EXTRACTED]
   src/game/state.ts → shared/constants.ts
-- `requireCell()` --calls--> `isValidCellId()`  [EXTRACTED]
-  src/game/state.ts → src/game/grid.ts
-- `validateCharacter()` --calls--> `isValidCellId()`  [EXTRACTED]
-  src/import-export/snapshot.ts → src/game/grid.ts
+- `App()` --calls--> `BoardGrid()`  [EXTRACTED]
+  client/src/App.tsx → client/src/components/BoardGrid.tsx
+- `makeState()` --calls--> `GameState`  [EXTRACTED]
+  src/game/state.test.ts → src/game/state.ts
 
 ## Import Cycles
 - None detected.
 
-## Communities (36 total, 9 thin omitted)
+## Communities (37 total, 9 thin omitted)
 
 ### Community 0 - "package.json"
 Cohesion: 0.08
-Nodes (36): description, devDependencies, esbuild@^0.28.2, eslint@^10.16.0, jest@^30.5.2, react@^19.3.1, react-dom@^19.3.1, socket.io-client@^4.8.4 (+28 more)
+Nodes (34): description, devDependencies, esbuild@^0.28.2, eslint@^10.16.0, jest@^30.5.2, react-dom@^19.3.1, socket.io-client@^4.8.4, @stylistic/eslint-plugin@^6.0.1 (+26 more)
 
 ### Community 1 - "scripts"
 Cohesion: 0.25
@@ -97,29 +98,33 @@ Nodes (14): compilerOptions, allowImportingTsExtensions, erasableSyntaxOnly, jsx
 Cohesion: 0.33
 Nodes (5): Goal, Steps, Stop rule, Task 01 — Verify baseline tooling, Verify
 
+### Community 4 - "App"
+Cohesion: 0.07
+Nodes (36): App(), adoptSocket(), handleChangeServer(), handleKeySubmit(), handlePromptSubmit(), handleRetry(), runJoinFlow(), startConnect() (+28 more)
+
+### Community 5 - "BoardGrid.tsx"
+Cohesion: 0.18
+Nodes (11): baseCellClassName(), BoardGrid(), handleCellDrop(), BoardGridProps, cellId(), DragPayload, MARKER_COLS, portraitClassName() (+3 more)
+
 ### Community 6 - "keg-brawl — detailed implementation plan (DRAFT for owner review)"
 Cohesion: 0.13
 Nodes (14): 10. File-by-file implementation order (after plan approval), 12. Decisions & remaining items (owner-confirmed, Nov 2026), 1. Goals & non-goals, 2. Tech stack (confirmed via web search, Nov 2026), 3. Grid model, 4. State model (in memory, server-side source of truth), 5. Host flow & session key, 6. Character portraits & image handling (+6 more)
 
 ### Community 7 - "constants.ts"
-Cohesion: 0.15
-Nodes (20): App(), cellClassName(), cellId(), MARKER_COLS, container, CELL_ID_PATTERN, EVENTS, GOAL_CELLS (+12 more)
-
-### Community 8 - "state.ts"
-Cohesion: 0.16
-Nodes (21): Team, AddCharacterInput, Character, IMAGE_URL_PATTERN, LABEL_MAX_LENGTH, LogEntry, MAX_LOG_ENTRIES, Snapshot (+13 more)
+Cohesion: 0.20
+Nodes (14): CELL_ID_PATTERN, EVENTS, GOAL_CELLS, GRID_COLS, GRID_ROWS, LOG_KINDS, LogKind, TEAMS (+6 more)
 
 ### Community 9 - "GameState"
-Cohesion: 0.11
-Nodes (13): GameState, nameOf(), newId(), normalizeLabel(), requireCell(), requireImage(), rollD6(), addTestCharacter() (+5 more)
+Cohesion: 0.07
+Nodes (42): Team, isValidCellId(), AddCharacterInput, Character, GameState, IMAGE_URL_PATTERN, LABEL_MAX_LENGTH, LogEntry (+34 more)
 
 ### Community 10 - "socket.ts"
-Cohesion: 0.10
-Nodes (19): dependencies, express@^5.3.0, socket.io@^4.8.4, express, socket.io, PUBLIC_DIR, registerRoutes(), HOST_DISCONNECT_TIMEOUT_MS (+11 more)
+Cohesion: 0.15
+Nodes (12): dependencies, express@^5.3.0, socket.io@^4.8.4, express, socket.io, PUBLIC_DIR, registerRoutes(), app (+4 more)
 
 ### Community 14 - "AGENTS.md — keg-brawl (root)"
-Cohesion: 0.11
-Nodes (18): AGENTS.md — keg-brawl (root), Asynchronous code (jestjs.io/docs/asynchronous), Example test (state.ts), Folder map, Hard rules for agents, How to work here, Jest 30.5 key patterns (from official docs), Matchers (jestjs.io/docs/using-matchers) (+10 more)
+Cohesion: 0.10
+Nodes (19): AGENTS.md — keg-brawl (root), Asynchronous code (jestjs.io/docs/asynchronous), Example test (state.ts), Folder map, Hard rules for agents, How to work here, Jest 30.5 key patterns (from official docs), Matchers (jestjs.io/docs/using-matchers) (+11 more)
 
 ### Community 15 - "keg-brawl"
 Cohesion: 0.33
@@ -195,17 +200,17 @@ Nodes (4): How to work here — read this first, keg-brawl — agent task list, 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `socket.io` connect `socket.ts` to `package.json`?**
-  _High betweenness centrality (0.055) - this node is a cross-community bridge._
+- **Why does `App()` connect `App` to `BoardGrid.tsx`?**
+  _High betweenness centrality (0.054) - this node is a cross-community bridge._
 - **Are the 13 inferred relationships involving `setupSocketHandlers()` (e.g. with `.addCharacter()` and `.checkHostKey()`) actually correct?**
   _`setupSocketHandlers()` has 13 INFERRED edges - model-reasoned connections that need verification._
 - **Should `package.json` be split into smaller, more focused modules?**
-  _Cohesion score 0.07539118065433854 - nodes in this community are weakly interconnected._
-- **Why does `GameState` connect `GameState` to `state.ts`, `socket.ts`?**
-  _High betweenness centrality (0.035) - this node is a cross-community bridge._
+  _Cohesion score 0.07936507936507936 - nodes in this community are weakly interconnected._
+- **Why does `socket.io` connect `socket.ts` to `package.json`, `GameState`?**
+  _High betweenness centrality (0.038) - this node is a cross-community bridge._
 - **Should `compilerOptions` be split into smaller, more focused modules?**
   _Cohesion score 0.13333333333333333 - nodes in this community are weakly interconnected._
-- **Why does `setupSocketHandlers()` connect `GameState` to `state.ts`, `socket.ts`?**
-  _High betweenness centrality (0.025) - this node is a cross-community bridge._
-- **Should `keg-brawl — detailed implementation plan (DRAFT for owner review)` be split into smaller, more focused modules?**
-  _Cohesion score 0.13333333333333333 - nodes in this community are weakly interconnected._
+- **Why does `GameState` connect `GameState` to `socket.ts`?**
+  _High betweenness centrality (0.035) - this node is a cross-community bridge._
+- **Should `App` be split into smaller, more focused modules?**
+  _Cohesion score 0.06938775510204082 - nodes in this community are weakly interconnected._

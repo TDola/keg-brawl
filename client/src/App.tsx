@@ -1,14 +1,15 @@
-// App.tsx — top-level component (Task 09): connection state machine + session key flow.
-// Renders the board shell from Task 08 and shows live connection/session status. Characters, keg and log render in later tasks (10–12); this task wires the socket and the session flow only.
-import { Fragment, useEffect, useRef, useState } from 'react';
+// App.tsx — top-level component: connection state machine + session key flow + host actions.
+// Renders the board shell from Task 08, characters/keg via BoardGrid (Task 10), and shows live connection/session status. Log renders in a later task (12); this file wires the socket and the session flow only.
+import { useEffect, useRef, useState } from 'react';
 import type { Socket } from 'socket.io-client';
 import { io } from 'socket.io-client';
-import { EVENTS, GRID_ROWS, GRID_COLS, GOAL_CELLS } from '../../shared/constants.ts';
+import { EVENTS } from '../../shared/constants.ts';
 import type { Snapshot } from './lib/snapshot.ts';
 import { isSnapshot } from './lib/snapshot.ts';
 import { loadStoredServerUrl, saveServerUrl, clearStoredServerUrl } from './lib/serverTarget.ts';
 import ServerPrompt from './components/ServerPrompt.tsx';
 import SessionKeyPrompt from './components/SessionKeyPrompt.tsx';
+import BoardGrid from './components/BoardGrid.tsx';
 
 const PROBE_TIMEOUT_MS = 3000; // same-origin probe backstop — external hosting fails fast via connect_error (PLAN §2 #1)
 const CONNECT_TIMEOUT_MS = 10000; // external target — surface failures in ~10s instead of the default 20s
@@ -25,23 +26,6 @@ type SessionPhase =
   | { kind: 'keyPrompt'; mode: 'noSession' | 'existingSession' }
   | { kind: 'host' }
   | { kind: 'guest' };
-
-// Fixed decorative "+1" markers — roleplay only, no game logic (PLAN.md §3). Part of the static grid rendering.
-const MARKER_COLS: Record<string, string> = { B: 'red', G: 'blue' }; // column letter → marker color (decorative only)
-
-function cellId(col: string, row: string): string {
-  return `${col}${row}`; // e.g. "C2" — matches CELL_ID_PATTERN in shared/constants.ts
-}
-
-function cellClassName(id: string): string {
-  if (id === GOAL_CELLS.red) {
-    return 'cell cell--goal-red'; // A2 — red team goal
-  }
-  if (id === GOAL_CELLS.blue) {
-    return 'cell cell--goal-blue'; // H2 — blue team goal
-  }
-  return 'cell';
-}
 
 // Emit with an ack callback and a timeout so a hung server never leaves the UI stuck in "joining…".
 function emitWithAck<T>(socket: Socket, event: string, payload?: unknown): Promise<T | undefined> {
@@ -62,8 +46,9 @@ export default function App() {
     return stored ? { kind: 'connecting', url: stored } : { kind: 'probing' };
   });
   const [sessionPhase, setSessionPhase] = useState<SessionPhase>({ kind: 'joining' });
-  const [snapshot, setSnapshot] = useState<Snapshot | null>(null); // stored for Tasks 10–13 — never invented client-side (PLAN §7)
+  const [snapshot, setSnapshot] = useState<Snapshot | null>(null); // rendered by BoardGrid (Task 10) and later tasks — never invented client-side (PLAN §7)
   const [sessionError, setSessionError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null); // host-only feedback for rejected drops (Task 10) — cleared on the next drop or by dismiss
   const [isConnected, setIsConnected] = useState(false);
   const socketRef = useRef<Socket | null>(null);
   const targetUrlRef = useRef<string>(''); // display-only — the URL we connected to (never invented client-side)
@@ -235,6 +220,34 @@ export default function App() {
     }
   }
 
+  // --- host actions (Task 10) — drag & drop drops are sent to the server; it validates and re-broadcasts ----------
+
+  const isHost = phase.kind === 'connected' && sessionPhase.kind === 'host'; // guests never see controls or mutate anything (PLAN §7)
+
+  async function handleCharacterMove(id: string, cell: string) {
+    const socket = socketRef.current;
+    if (!socket || !isHost) {
+      return; // defensive gate — guests never mutate state from the client
+    }
+    setActionError(null);
+    const ack = await emitWithAck<{ ok?: boolean; error?: string }>(socket, EVENTS.CHARACTER_MOVE, { id, cell }); // server validates (occupied cells rejected) and re-broadcasts — never applied client-side as truth
+    if (!ack || !ack.ok) {
+      setActionError(ack?.error ?? 'No response from server — move rejected');
+    }
+  }
+
+  async function handleKegMove(cell: string) {
+    const socket = socketRef.current;
+    if (!socket || !isHost) {
+      return; // defensive gate — guests never mutate state from the client
+    }
+    setActionError(null);
+    const ack = await emitWithAck<{ ok?: boolean; error?: string }>(socket, EVENTS.KEG_MOVE, { cell }); // keg is exempt from occupancy — allowed anywhere (PLAN §4/§7)
+    if (!ack || !ack.ok) {
+      setActionError(ack?.error ?? 'No response from server — move rejected');
+    }
+  }
+
   // --- render helpers -----------------------------------------------------------
 
   function connectionLine(): string {
@@ -318,32 +331,13 @@ export default function App() {
       ) : null}
 
       <main className="board-area">
-        <div className="board" aria-label="keg-brawl grid — rows 1–3, columns A–H">
-          {/* Column letters across the top */}
-          <span />
-          {GRID_COLS.map(col => (
-            <div key={`letter-${col}`} className="col-letter" aria-hidden="true">{col}</div>
-          ))}
-
-          {/* Rows: row number down the left side, then its cells */}
-          {GRID_ROWS.map(row => (
-            <Fragment key={`row-${row}`}>
-              <div className="row-number" aria-hidden="true">{row}</div>
-              {GRID_COLS.map(col => {
-                const id = cellId(col, row);
-                const markerColor = MARKER_COLS[col]; // decorative only — never game logic
-                return (
-                  <div key={id} className={cellClassName(id)} data-cell={id}>
-                    {markerColor ? <span className={`marker marker--${markerColor}`} aria-hidden="true">+1</span> : null}
-                  </div>
-                );
-              })}
-            </Fragment>
-          ))}
-
-          {/* Keg layer — always on top of everything (PLAN.md §4/§7). Empty until the keg is rendered from a snapshot (Task 10). */}
-          <div className="keg-layer" aria-hidden="true" />
-        </div>
+        <BoardGrid snapshot={snapshot} isHost={isHost} onCharacterMove={handleCharacterMove} onKegMove={handleKegMove} />
+        {actionError ? (
+          <p className="action-error" role="alert">
+            {actionError}
+            <button type="button" className="action-error__dismiss" aria-label="Dismiss error" onClick={() => setActionError(null)}>×</button>
+          </p>
+        ) : null}
       </main>
 
       <footer className="status-bar">
