@@ -1,22 +1,22 @@
 # Graph Report - keg-brawl  (2026-12-16)
 
 ## Corpus Check
-- 59 files · ~36,573 words
+- 60 files · ~37,550 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 2 file(s) not represented in the graph (top: (none) 2)
 
 ## Summary
-- 480 nodes · 707 edges · 40 communities (31 shown, 9 thin omitted)
+- 486 nodes · 717 edges · 43 communities (33 shown, 10 thin omitted)
 - Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 19 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `0a05c564`
+- Built from commit: `4dd91921`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- package.json
+- devDependencies
 - e2e-task12.mjs
 - compilerOptions
 - Task 01 — Verify baseline tooling
@@ -27,6 +27,7 @@
 - ImageField
 - GameState
 - socket.ts
+- package.json
 - ExportImportPanel
 - AGENTS.md — keg-brawl (root)
 - keg-brawl
@@ -55,18 +56,20 @@
 - Task 15 — Docs + cleanup
 - keg-brawl — agent task list
 - scripts
+- eslint.config.js
+- jest@^30.5.2
 
 ## God Nodes (most connected - your core abstractions)
-1. `App()` - 37 edges
+1. `App()` - 38 edges
 2. `GameState` - 27 edges
 3. `setupSocketHandlers()` - 24 edges
 4. `StateError` - 20 edges
 5. `compilerOptions` - 13 edges
 6. `compilerOptions` - 12 edges
-7. `keg-brawl — detailed implementation plan` - 12 edges
-8. `react` - 11 edges
-9. `PlayerPanel()` - 10 edges
-10. `BoardGrid()` - 9 edges
+7. `react` - 12 edges
+8. `keg-brawl — detailed implementation plan` - 12 edges
+9. `PlayerPanel()` - 11 edges
+10. `AGENTS.md — keg-brawl (root)` - 10 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `GameState` --references--> `Team`  [EXTRACTED]
@@ -75,19 +78,19 @@
   src/game/state.ts → shared/constants.ts
 - `Snapshot` --references--> `Team`  [EXTRACTED]
   src/game/state.ts → shared/constants.ts
-- `makeState()` --calls--> `GameState`  [EXTRACTED]
-  src/game/state.test.ts → src/game/state.ts
+- `App()` --calls--> `BoardGrid()`  [EXTRACTED]
+  client/src/App.tsx → client/src/components/BoardGrid.tsx
 - `App()` --calls--> `ExportImportPanel()`  [EXTRACTED]
   client/src/App.tsx → client/src/components/ExportImportPanel.tsx
 
 ## Import Cycles
 - None detected.
 
-## Communities (40 total, 9 thin omitted)
+## Communities (43 total, 10 thin omitted)
 
-### Community 0 - "package.json"
-Cohesion: 0.08
-Nodes (32): description, devDependencies, esbuild@^0.28.2, eslint@^10.16.0, jest@^30.5.2, react-dom@^19.3.1, @stylistic/eslint-plugin@^6.0.1, ts-jest@^29.4.0 (+24 more)
+### Community 0 - "devDependencies"
+Cohesion: 0.14
+Nodes (14): devDependencies, react@^19.3.1, ts-jest@^29.4.0, @types/express@^5.0.6, @types/node@^26.6.11, @types/react@^19.3.3, @types/react-dom@^19.3.0, typescript@^6.0.2 (+6 more)
 
 ### Community 1 - "e2e-task12.mjs"
 Cohesion: 0.09
@@ -106,8 +109,8 @@ Cohesion: 0.07
 Nodes (28): App(), adoptSocket(), handleChangeServer(), handleKeySubmit(), handlePromptSubmit(), handleRetry(), runJoinFlow(), startConnect() (+20 more)
 
 ### Community 5 - "App.tsx"
-Cohesion: 0.07
-Nodes (28): Phase, SessionPhase, HostControls(), handleReset(), run(), HostControlsProps, formatTime(), LogPanel() (+20 more)
+Cohesion: 0.06
+Nodes (29): Phase, SessionPhase, HostControls(), handleReset(), run(), HostControlsProps, formatTime(), LogPanel() (+21 more)
 
 ### Community 6 - "keg-brawl — detailed implementation plan (DRAFT for owner review)"
 Cohesion: 0.13
@@ -115,7 +118,7 @@ Nodes (14): 10. File-by-file implementation order (after plan approval), 12. Dec
 
 ### Community 7 - "constants.ts"
 Cohesion: 0.11
-Nodes (23): baseCellClassName(), BoardGrid(), handleCellDrop(), BoardGridProps, cellId(), DragPayload, MARKER_COLS, portraitClassName() (+15 more)
+Nodes (24): baseCellClassName(), BoardGrid(), handleCellDrop(), BoardGridProps, cellId(), DragPayload, MARKER_COLS, portraitClassName() (+16 more)
 
 ### Community 8 - "ImageField"
 Cohesion: 0.28
@@ -123,19 +126,23 @@ Nodes (9): ImageField(), handleFile(), handleFileChange(), handlePaste(), ImageF
 
 ### Community 9 - "GameState"
 Cohesion: 0.07
-Nodes (42): Team, isValidCellId(), AddCharacterInput, Character, GameState, IMAGE_URL_PATTERN, LABEL_MAX_LENGTH, LogEntry (+34 more)
+Nodes (41): Team, AddCharacterInput, Character, GameState, IMAGE_URL_PATTERN, LABEL_MAX_LENGTH, LogEntry, MAX_LOG_ENTRIES (+33 more)
 
 ### Community 10 - "socket.ts"
 Cohesion: 0.15
 Nodes (12): dependencies, express@^5.3.0, socket.io@^4.8.4, express, socket.io, PUBLIC_DIR, registerRoutes(), app (+4 more)
 
+### Community 12 - "package.json"
+Cohesion: 0.17
+Nodes (11): description, esbuild@^0.28.2, react-dom@^19.3.1, engines, node, name, private, type (+3 more)
+
 ### Community 13 - "ExportImportPanel"
-Cohesion: 0.29
+Cohesion: 0.31
 Nodes (5): ExportImportPanel(), handleImport(), handleLoadExport(), run(), ExportImportPanelProps
 
 ### Community 14 - "AGENTS.md — keg-brawl (root)"
 Cohesion: 0.10
-Nodes (19): AGENTS.md — keg-brawl (root), Asynchronous code (jestjs.io/docs/asynchronous), Example test (state.ts), Folder map, Hard rules for agents, How to work here, Jest 30.5 key patterns (from official docs), Matchers (jestjs.io/docs/using-matchers) (+11 more)
+Nodes (20): AGENTS.md — keg-brawl (root), Asynchronous code (jestjs.io/docs/asynchronous), Example test (state.ts), Folder map, Hard rules for agents, Headless browser verification (Flatpak Brave on this system), How to work here, Jest 30.5 key patterns (from official docs) (+12 more)
 
 ### Community 15 - "keg-brawl"
 Cohesion: 0.33
@@ -205,12 +212,16 @@ Nodes (5): Goal, Requirements (PLAN.md §10 step 11; AGENTS.md folder map), Stop
 Cohesion: 0.40
 Nodes (4): How to work here — read this first, keg-brawl — agent task list, Rules that apply to every task, Task list (in order)
 
-### Community 41 - "scripts"
+### Community 40 - "scripts"
 Cohesion: 0.25
 Nodes (8): scripts, build, lint, start, test, test:coverage, test:watch, typecheck
 
+### Community 41 - "eslint.config.js"
+Cohesion: 0.29
+Nodes (6): eslint@^10.16.0, @stylistic/eslint-plugin@^6.0.1, typescript-eslint@^8.74.0, eslint, @stylistic/eslint-plugin, typescript-eslint
+
 ## Knowledge Gaps
-- **9 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **10 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
@@ -219,13 +230,13 @@ _Questions this graph is uniquely positioned to answer:_
   _High betweenness centrality (0.075) - this node is a cross-community bridge._
 - **Are the 13 inferred relationships involving `setupSocketHandlers()` (e.g. with `.addCharacter()` and `.checkHostKey()`) actually correct?**
   _`setupSocketHandlers()` has 13 INFERRED edges - model-reasoned connections that need verification._
-- **Should `package.json` be split into smaller, more focused modules?**
-  _Cohesion score 0.08377896613190731 - nodes in this community are weakly interconnected._
+- **Should `devDependencies` be split into smaller, more focused modules?**
+  _Cohesion score 0.14285714285714285 - nodes in this community are weakly interconnected._
 - **Why does `socket.io-client` connect `e2e-task12.mjs` to `package.json`, `App.tsx`?**
   _High betweenness centrality (0.062) - this node is a cross-community bridge._
 - **Should `e2e-task12.mjs` be split into smaller, more focused modules?**
   _Cohesion score 0.09090909090909091 - nodes in this community are weakly interconnected._
-- **Why does `react` connect `App.tsx` to `package.json`, `App`, `constants.ts`, `ImageField`, `ExportImportPanel`?**
-  _High betweenness centrality (0.050) - this node is a cross-community bridge._
+- **Why does `react` connect `App.tsx` to `devDependencies`, `App`, `constants.ts`, `ImageField`, `package.json`?**
+  _High betweenness centrality (0.051) - this node is a cross-community bridge._
 - **Should `compilerOptions` be split into smaller, more focused modules?**
   _Cohesion score 0.13333333333333333 - nodes in this community are weakly interconnected._

@@ -1,5 +1,5 @@
 {
-  "0": "package.json",
+  "0": "devDependencies",
   "1": "e2e-task12.mjs",
   "2": "compilerOptions",
   "3": "Task 01 — Verify baseline tooling",
@@ -11,6 +11,7 @@
   "9": "GameState",
   "10": "socket.ts",
   "11": "jest.config.ts",
+  "12": "package.json",
   "13": "ExportImportPanel",
   "14": "AGENTS.md — keg-brawl (root)",
   "15": "keg-brawl",
@@ -38,5 +39,7 @@
   "37": "Task 14 — Manual end-to-end test checklist",
   "38": "Task 15 — Docs + cleanup",
   "39": "keg-brawl — agent task list",
-  "41": "scripts"
+  "40": "scripts",
+  "41": "eslint.config.js",
+  "42": "jest@^30.5.2"
 }

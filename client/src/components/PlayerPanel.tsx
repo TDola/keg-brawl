@@ -30,6 +30,7 @@ export interface PlayerPanelProps {
 
 const ALL_CELLS = GRID_ROWS.flatMap(row => GRID_COLS.map(col => `${col}${row}`)); // row-major order — A1..H3 (matches CELL_ID_PATTERN in shared/constants.ts)
 const TEAM_OPTIONS = ['red', 'blue'] as const;
+const COLLAPSE_KEY = 'keg-brawl.playersPanelCollapsed'; // UI preference only — never game state (PLAN §7 untouched)
 
 export default function PlayerPanel({ characters, onAdd, onUpdate, onRemove }: PlayerPanelProps) {
   // --- add form state ---------------------------------------------------------
@@ -47,6 +48,27 @@ export default function PlayerPanel({ characters, onAdd, onUpdate, onRemove }: P
   const [saving, setSaving] = useState(false);
 
   const [error, setError] = useState<string | null>(null); // host-only feedback for rejected mutations — cleared on the next action or by dismiss
+
+  // Collapsible body — changing players is a start-of-play activity; the host's preference persists across reloads.
+  const [collapsed, setCollapsed] = useState<boolean>(() => {
+    try {
+      return window.localStorage.getItem(COLLAPSE_KEY) === '1';
+    } catch {
+      return false; // storage unavailable (private mode etc.) — default open, never break the panel
+    }
+  });
+
+  function toggleCollapsed() {
+    setCollapsed(prev => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem(COLLAPSE_KEY, next ? '1' : '0');
+      } catch {
+        // storage unavailable — session-only preference; the toggle still works in-memory
+      }
+      return next;
+    });
+  }
 
   const occupiedByCell = new Map<string, Character>(); // one character per cell (keg exempt — enforced server-side)
   if (characters) {
@@ -128,8 +150,21 @@ export default function PlayerPanel({ characters, onAdd, onUpdate, onRemove }: P
 
   return (
     <section className="player-panel" aria-label="Player CRUD panel">
-      <h2 className="player-panel__title">Players</h2>
+      <div className="player-panel__header">
+        <h2 className="player-panel__title">Players{characters ? ` (${characters.length})` : ''}</h2>
+        <button
+          type="button"
+          className="btn btn--ghost btn--small player-panel__toggle"
+          aria-expanded={!collapsed}
+          aria-controls="player-panel-body"
+          onClick={toggleCollapsed}
+        >
+          {collapsed ? 'Expand' : 'Collapse'}
+        </button>
+      </div>
 
+      {collapsed ? null : (
+      <div id="player-panel-body" className="player-panel__body">
       {error ? (
         <p className="player-panel__error" role="alert">
           {error}
@@ -211,6 +246,8 @@ export default function PlayerPanel({ characters, onAdd, onUpdate, onRemove }: P
             ))}
           </ul>
         </>
+      )}
+      </div>
       )}
     </section>
   );

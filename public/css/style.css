@@ -46,6 +46,17 @@ body {
 
 /* --- Board ---------------------------------------------------------------- */
 
+/* The board wrapper is a flex item of .app-shell (align-items: center), so without an explicit
+   width it shrink-to-fits and the board's percentage width collapses to content size.
+   Full-bleed board: the grid spans the screen width; cell aspect-ratio keeps height proportional. */
+.board-area {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+
 .board {
   position: relative; /* anchors the keg layer overlay */
   display: grid;
@@ -55,7 +66,7 @@ body {
   padding: 14px;
   border: 2px solid #222;
   border-radius: 8px;
-  width: min(920px, 100%);
+  width: 100%; /* full screen width — height follows via the cells' aspect-ratio */
 }
 
 .col-letter {
@@ -372,12 +383,26 @@ body {
   gap: 14px;
 }
 
+.player-panel__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
 .player-panel__title {
   margin: 0;
   font-size: 1rem;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: #ffd166;
+}
+
+/* Collapsible body — player CRUD is only needed at the start of play (host preference persists in localStorage) */
+.player-panel__body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }
 
 .player-panel__subtitle {
@@ -769,4 +794,50 @@ body {
   font-size: 0.8rem;
   resize: vertical;
   overflow-wrap: anywhere;
+}
+
+/* --- Modal (guest export/import) — native <dialog> overlay ----------------------------------- */
+
+.modal {
+  border: 1px solid #333;
+  border-radius: 8px;
+  background: #141414;
+  color: #fff;
+  padding: 16px 18px;
+  width: min(720px, calc(100vw - 32px));
+  max-height: calc(100vh - 64px);
+  overflow: auto;
+}
+
+.modal::backdrop {
+  background: rgba(0, 0, 0, 0.7);
+}
+
+.modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.modal__title {
+  margin: 0;
+  font-size: 1rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #ffd166;
+}
+
+/* Inside the modal the export/import section fills the dialog instead of occupying its own page column. */
+.modal .export-import {
+  width: 100%;
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+
+/* The modal header already titles the dialog — suppress the section's duplicate heading inside it. */
+.modal .export-import__title {
+  display: none;
 }

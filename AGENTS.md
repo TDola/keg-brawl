@@ -29,7 +29,7 @@ A single host controls a 3x8 grid (rows labeled 1–3 vertically, columns A–H 
 | `src/net/socket.ts` | socket.io wiring: client connection flow (IP/port prompt when external), session key flow, host role, event handlers calling into state.ts, broadcasts to viewers. Permissive CORS; bind 0.0.0.0 by default with `HOST` env override. Placeholder. |
 | `src/import-export/snapshot.ts` | Base64 encode/decode of the full game state (including image data URLs, currentTurn, bounded log — NOT the session key); validation on import. Pure module. Placeholder. |
 | `src/http/routes.ts` | Express routes: static file serving from `public/`, health check (`GET /healthz`). Thin handlers delegating to game/import-export modules. Placeholder. |
-| `client/` | React + TypeScript source for the browser app (bundled by esbuild into `public/dist/bundle.js`; imports `socket.io-client` from npm — never an external script tag / CDN reference): page shell, grid rendering with snap-to-grid drag & drop, host controls vs guest read-only view, player CRUD panel, dice button, import/export text areas (host only), auto-updating log at the bottom. Placeholders for now. |
+| `client/` | React + TypeScript source for the browser app (bundled by esbuild into `public/dist/bundle.js`; imports `socket.io-client` from npm — never an external script tag / CDN reference): page shell, grid rendering with snap-to-grid drag & drop, host controls vs guest read-only view, player CRUD panel, dice button, import/export (inline panel for host; modal dialog opened from the footer for guests), auto-updating log (host: below the panels; guest: directly under the grid). Placeholders for now. |
 | `public/` | Static assets served by Express: `index.html` shell, `css/style.css`, and built output in `dist/bundle.js` (generated — do not edit by hand). Placeholder files only for now. |
 | `shared/constants.ts` | Constants shared between server and browser (grid labels, cell id format, event names). Dependency-free; imported by both sides. Placeholder. |
 | `PLAN.md` | The detailed implementation plan — the source of truth for what gets built and in what order. Build it with the owner before coding. |
@@ -64,6 +64,28 @@ These images are a **rough design reference only** — PLAN.md remains the sourc
 
 - **If you start the service yourself** — `npm start` or `node src/server.ts` — **stop it when you are done** with testing. Kill your own process before finishing; do not leave a stray server running on port 3000 (or whatever `PORT` is set to) for the next agent or the owner to find.
 - **If the service is already running** when you arrive — e.g. something responds at `http://localhost:3000/healthz`, or a process like `node src/server.ts` / `npm start` is listening on port 3000 — it may be a leftover from another agent. **You have permission to kill it** and start fresh, in case another agent left it running by mistake. Check what's actually listening first (e.g. `lsof -i :3000` or `ps aux | grep 'src/server.ts'`); if it looks like this project's server, stop it before starting your own.
+
+## Headless browser verification (Flatpak Brave on this system)
+
+Brave is installed here as a **Flatpak**. Headless instances give real visual/DOM verification without adding any dependencies (Node ≥ 26 ships a native WebSocket client, enough to speak CDP):
+
+```bash
+# one instance per role; separate profile dir + debug port per instance
+brave-browser --headless --no-sandbox --disable-gpu --hide-scrollbars \
+  --user-data-dir=/tmp/kb-h1 --remote-debugging-port=9222 --window-size=1456,900 http://localhost:3000 &
+brave-browser --headless --no-sandbox --disable-gpu --hide-scrollbars \
+  --user-data-dir=/tmp/kb-g1 --remote-debugging-port=9223 --window-size=1456,900 http://localhost:3000 &
+```
+
+Drive them from a throwaway Node script (no npm deps): `fetch('http://127.0.0.1:<port>/json')` → pick the `type: "page"` target → open its `webSocketDebuggerUrl` → `Runtime.evaluate` for DOM assertions, `Page.captureScreenshot` for images, `Input.dispatchKeyEvent` (Esc) / `Input.dispatchMouseEvent` (backdrop clicks) for interaction.
+
+Gotchas learned the hard way on this system:
+
+- **The Flatpak sandbox gives each instance a private `/tmp`** — `--screenshot=/tmp/x.png` silently produces nothing on the real filesystem. Capture via CDP (`Page.captureScreenshot` returns base64) and let the *Node* process (host filesystem) write the file, e.g. under `$HOME`.
+- `--headless=new` produced no screenshot on Brave 159; plain `--headless` worked. `--no-sandbox` is required.
+- Never kill with `pkill -f "src/server.ts"` — the pattern matches the invoking shell's own command line and kills your own command (exit 143). Use `pgrep -f "kb-[hg]1"` (bracket trick) or check `ss -ltnp` by port, then kill by PID.
+- The session flow gates the host UI: on a **fresh** server the first client sees the session-key prompt and becomes host only after submitting a key (PLAN §5 #1); a second client gets “Join as guest instead”. After `location.reload()` the host view needs the key re-entered (existing-session mode starts collapsed). Verification scripts must account for this or they wait forever for a host panel that never renders.
+- Clean up when done: kill the headless instances and the dev server; leave ports 3000 / 9222 / 9223 free for the next agent.
 
 ## Native TypeScript (Node 26) — how server code must be written
 

@@ -15,6 +15,7 @@ import type { PlayerAddInput, PlayerUpdateInput } from './components/PlayerPanel
 import HostControls from './components/HostControls.tsx';
 import LogPanel from './components/LogPanel.tsx';
 import ExportImportPanel from './components/ExportImportPanel.tsx';
+import Modal from './components/Modal.tsx';
 
 const PROBE_TIMEOUT_MS = 3000; // same-origin probe backstop — external hosting fails fast via connect_error (PLAN §2 #1)
 const CONNECT_TIMEOUT_MS = 10000; // external target — surface failures in ~10s instead of the default 20s
@@ -55,6 +56,7 @@ export default function App() {
   const [sessionError, setSessionError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null); // host-only feedback for rejected drops (Task 10) — cleared on the next drop or by dismiss
   const [exportString, setExportString] = useState<string | null>(null); // base64 export string from the server (export:request) — never invented client-side (Task 13)
+  const [exportModalOpen, setExportModalOpen] = useState(false); // guest export/import lives in a modal — low-frequency feature, off the guest's main flow
   const [isConnected, setIsConnected] = useState(false);
   const socketRef = useRef<Socket | null>(null);
   const targetUrlRef = useRef<string>(''); // display-only — the URL we connected to (never invented client-side)
@@ -459,12 +461,12 @@ export default function App() {
         <PlayerPanel characters={snapshot?.characters ?? null} onAdd={handlePlayerAdd} onUpdate={handlePlayerUpdate} onRemove={handlePlayerRemove} /> // host-only — guests never see controls or mutate anything (PLAN §7)
       ) : null}
 
-      {phase.kind === 'connected' ? (
-        <ExportImportPanel exportString={exportString} isHost={isHost} onExportRequest={handleExportRequest} onImportSubmit={handleImportSubmit} /> // export is available to anyone connected; import controls render host-only (PLAN §8)
+      {phase.kind === 'connected' && isHost ? (
+        <ExportImportPanel exportString={exportString} isHost={isHost} onExportRequest={handleExportRequest} onImportSubmit={handleImportSubmit} /> // host keeps it inline (import is host-only anyway); guests get it behind the modal button below (PLAN §8)
       ) : null}
 
       {phase.kind === 'connected' ? (
-        <LogPanel entries={snapshot?.log ?? null} /> // moves + dice only — visible to host and guests alike; CRUD is never logged (Task 12 spec)
+        <LogPanel entries={snapshot?.log ?? null} /> // moves + dice only — visible to host and guests alike; CRUD is never logged (Task 12 spec). Guests: sits directly under the grid — the panel they watch while mimicking the real world
       ) : null}
 
       <footer className="status-bar">
@@ -472,10 +474,17 @@ export default function App() {
         {snapshot ? (
           <span className="status-line--live">Snapshot received — {snapshot.characters.length} character(s), turn: {snapshot.currentTurn ?? 'none'}</span>
         ) : null}
+        {phase.kind === 'connected' && !isHost ? (
+          <button type="button" className="btn btn--ghost btn--small" onClick={() => setExportModalOpen(true)}>Export / import…</button>
+        ) : null}
         {showChangeServer ? (
           <button type="button" className="btn btn--ghost btn--small" onClick={handleChangeServer}>Change server…</button>
         ) : null}
       </footer>
+
+      <Modal open={exportModalOpen} onClose={() => setExportModalOpen(false)} title="Export / import">
+        <ExportImportPanel exportString={exportString} isHost={isHost} onExportRequest={handleExportRequest} onImportSubmit={handleImportSubmit} />
+      </Modal>
     </div>
   );
 }

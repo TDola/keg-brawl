@@ -1,8 +1,8 @@
 {
   "client/src/App.tsx": {
-    "mtime": 1797438540.1321464,
-    "seen": 1797438992.7190316,
-    "ast_hash": "eb2072e379e16c83e601266a2f08ee8b",
+    "mtime": 1797449035.0795891,
+    "seen": 1797449877.5110366,
+    "ast_hash": "eedd4f825a47eba406d8aa9c82406588",
     "semantic_hash": ""
   },
   "client/src/main.tsx": {
@@ -60,9 +60,9 @@
     "semantic_hash": ""
   },
   "AGENTS.md": {
-    "mtime": 1796417112.3466375,
-    "seen": 1796912050.9668012,
-    "ast_hash": "b603c0e50f093a5dc0c375c598ef3173",
+    "mtime": 1797449841.7965734,
+    "seen": 1797449877.5111406,
+    "ast_hash": "a7f75aa67a3055a0c011dd696a97caf9",
     "semantic_hash": ""
   },
   "PLAN.md": {
@@ -150,9 +150,9 @@
     "semantic_hash": ""
   },
   "public/css/style.css": {
-    "mtime": 1797438592.1281288,
-    "seen": 1797438992.7190967,
-    "ast_hash": "00fac21c6c5b16d97065beba19b43011",
+    "mtime": 1797449429.3822875,
+    "seen": 1797449877.5111036,
+    "ast_hash": "6312c610b75255e44b0aa69638e3fbef",
     "semantic_hash": ""
   },
   "TASKS.md": {
@@ -330,9 +330,9 @@
     "semantic_hash": ""
   },
   "client/src/components/PlayerPanel.tsx": {
-    "mtime": 1796921783.8363626,
-    "seen": 1796928454.3403156,
-    "ast_hash": "2cbf03d866661a6205b894735cad387f",
+    "mtime": 1797444595.0498264,
+    "seen": 1797447552.2464385,
+    "ast_hash": "927a27949d5fc329692c29d771e4501b",
     "semantic_hash": ""
   },
   "client/src/lib/imageDownscale.ts": {
@@ -369,6 +369,18 @@
     "mtime": 1797439229.1628373,
     "seen": 1797443052.1832032,
     "ast_hash": "036758329b44176b267bdb55042349db",
+    "semantic_hash": ""
+  },
+  "samples/Test result host.png": {
+    "mtime": 1797443208.8495522,
+    "seen": 1797447552.2465801,
+    "ast_hash": "d0f926c3d2220eda78fd22b02c23da70",
+    "semantic_hash": ""
+  },
+  "client/src/components/Modal.tsx": {
+    "mtime": 1797449109.283051,
+    "seen": 1797449877.5110707,
+    "ast_hash": "58799771dfde7e2ee56b4640a490627f",
     "semantic_hash": ""
   },
   "package-lock.json": {
