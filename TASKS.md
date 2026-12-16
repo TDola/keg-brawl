@@ -28,7 +28,7 @@ This is a series of small, cohesive tasks for building the project from `PLAN.md
 - [x] **Task 11** — Client player CRUD panel + image downscale: `tasks/11-client-crud-panel.md`
 - [x] **Task 12** — Client turn control, dice button, log (+ session reset): `tasks/12-client-turn-dice-log.md`
 - [x] **Task 13** — Client export/import UI: `tasks/13-client-export-import.md`
-- [ ] **Task 14** — Manual end-to-end test checklist: `tasks/14-e2e-test.md`
+- [x] **Task 14** — Manual end-to-end test checklist: `tasks/14-e2e-test.md` (23/23 socket/HTTP checks passed; browser/visual checks NOT performed — no browser in this environment, handed to owner)
 - [ ] **Task 15** — Docs + cleanup (README, AGENTS.md files, remove TODO placeholders): `tasks/15-docs-cleanup.md`
 
 ## Rules that apply to every task
