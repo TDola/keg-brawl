@@ -2,7 +2,7 @@
 
 A very basic online grid game written in TypeScript. A single host controls a 3x8 grid (rows labeled 1–3 vertically, columns A–H horizontally); everyone else watches from their browser and stays in sync with the host's changes via websockets. The full game state — including custom character portraits uploaded during play — can be exported to / imported from a single base64 string that can be copied out or pasted back in (import creates a new session from the old).
 
-## Stack (planned, confirmed Nov 2026)
+## Stack (confirmed)
 
 - Node.js 26 LTS 'Lithium' (v26.13.1 as of Nov 2026)
 - Node 26 runs the server directly from TypeScript source via built-in type stripping (no compile step, no `dist/` output) — relative imports must include the explicit `.ts` extension and only erasable syntax is allowed
@@ -37,4 +37,4 @@ Verify by actually running it — see `AGENTS.md` for the full required workflow
 
 ## Status
 
-Base structure only — no game code yet. See `PLAN.md` for the detailed implementation plan (finalized — all questions resolved) and `AGENTS.md` for how future agents should work here, including the run/test workflow.
+Complete. All planned features (PLAN.md §10 steps 1–11) are built and tested: 3x8 grid with team goals (A2 red, H2 blue), snap-to-grid drag & drop, host-only controls (player CRUD with image upload/clipboard paste, turn glow, D6 roll, session reset), read-only guest view, moves + dice-roll log, and base64 export/import round-trip. Pure modules have Jest unit tests at >90% coverage; the socket/HTTP E2E checklist passed (Task 14). See `PLAN.md` for the finalized implementation plan and `AGENTS.md` for the run/test workflow.

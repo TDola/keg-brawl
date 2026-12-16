@@ -2,7 +2,7 @@
 
 Owns HTTP concerns only. Static files are served from `public/`; realtime sync goes through socket.io (see `src/net/`).
 
-- `routes.ts` — static file serving from public/ + health check (GET /healthz). Thin handlers delegating to game/import-export modules. Export/import happens over socket events, not HTTP endpoints. Placeholder for now.
+- `routes.ts` — static file serving from public/ + health check (GET /healthz). Thin handlers delegating to game/import-export modules. Export/import happens over socket events, not HTTP endpoints.
 
 Rules: keep route handlers thin — delegate to `game/` and `import-export/` modules. Do not put game logic here.
 

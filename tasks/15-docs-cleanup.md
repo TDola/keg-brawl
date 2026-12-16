@@ -1,6 +1,6 @@
 # Task 15 — Docs + cleanup
 
-**Status:** pending · **Depends on:** Tasks 01–14 (everything built and tested)
+**Status:** complete · **Depends on:** Tasks 01–14 (everything built and tested)
 
 ## Goal
 Update the docs to reflect what was actually built and remove all placeholder TODO comments. This is the final task.
@@ -12,10 +12,11 @@ Update the docs to reflect what was actually built and remove all placeholder TO
 - Do NOT add dependencies or change behavior in this task; docs and cleanup only.
 
 ## Verify
-- [ ] No TODO placeholder comments remain in source files (grep for `TODO` / `placeholder` under `src/`, `client/src/`, `shared/`, `public/`)
-- [ ] README + AGENTS.md files accurately describe the built app and deployment modes
-- [ ] `npm run typecheck` passes
-- [ ] `npm run lint` passes
+- [x] No TODO placeholder comments remain in source files (grep for `TODO` / `placeholder` under `src/`, `client/src/`, `shared/`, `public/` — only legitimate HTML `placeholder=` input attributes remain)
+- [x] README + AGENTS.md files accurately describe the built app and deployment modes (root, src/, src/http/, client/, public/, shared/ updated; src/game/, src/net/ were already accurate)
+- [x] `npm run typecheck` passes
+- [x] `npm run lint` passes
+- [x] `npm run test` passes (158/158); server smoke test: `/healthz` 200, index + bundle 200; no stray server left on port 3000
 
 ## Stop rule
 Do only this task. When done (or blocked), mark it `[x]` in `TASKS.md` and **STOP** — do not start any further task; the project is complete after this one.
