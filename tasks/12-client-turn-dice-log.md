@@ -1,6 +1,6 @@
 # Task 12 — Client turn control, dice button, log (+ session reset)
 
-**Status:** pending · **Depends on:** Tasks 08–11 (client shell, session flow, grid rendering, CRUD panel)
+**Status:** done · **Depends on:** Tasks 08–11 (client shell, session flow, grid rendering, CRUD panel)
 
 ## Goal
 Implement the host-only controls for designating the active turn and rolling a D6, plus the auto-scrolling log at the bottom of the screen. Also implement the host-only "start new session" reset button.
@@ -12,10 +12,11 @@ Implement the host-only controls for designating the active turn and rolling a D
 - Session reset button: host only, emits `session:reset` {} — full wipe of board + portraits + keg + currentTurn + log; same host identity and key persist (no re-entry needed). Guests cannot start a new session.
 
 ## Verify
-- [ ] `npm run build` succeeds
-- [ ] `npm run typecheck` passes
-- [ ] `npm run lint` passes
-- [ ] Browser check if available: set turn to red/blue and confirm glow, roll D6 and confirm a log entry appears (moves + dice only), start new session and confirm the board wipes — or say explicitly that no browser was available and hand the visual check to the owner/next agent
+- [x] `npm run build` succeeds
+- [x] `npm run typecheck` passes
+- [x] `npm run lint` passes
+- [x] Browser check if available: set turn to red/blue and confirm glow, roll D6 and confirm a log entry appears (moves + dice only), start new session and confirm the board wipes — or say explicitly that no browser was available and hand the visual check to the owner/next agent
+  - No browser available in this environment. Wire-level E2E verified headlessly via `scripts/e2e-task12.mjs` against a live server (21/21 PASS: turn:set red/blue/null, dice:roll 1–6 + log entry, moves logged / CRUD not logged, session:reset full wipe, guest mutation rejected). Visual glow/styling check handed to the owner/next agent.
 
 ## Stop rule
 Do only this task. When done (or blocked), mark it `[x]` in `TASKS.md` and **STOP** — do not start Task 13.

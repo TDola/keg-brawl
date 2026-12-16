@@ -12,6 +12,8 @@ import SessionKeyPrompt from './components/SessionKeyPrompt.tsx';
 import BoardGrid from './components/BoardGrid.tsx';
 import PlayerPanel from './components/PlayerPanel.tsx';
 import type { PlayerAddInput, PlayerUpdateInput } from './components/PlayerPanel.tsx';
+import HostControls from './components/HostControls.tsx';
+import LogPanel from './components/LogPanel.tsx';
 
 const PROBE_TIMEOUT_MS = 3000; // same-origin probe backstop — external hosting fails fast via connect_error (PLAN §2 #1)
 const CONNECT_TIMEOUT_MS = 10000; // external target — surface failures in ~10s instead of the default 20s
@@ -289,6 +291,44 @@ export default function App() {
     return null; // success — the re-broadcast snapshot is the source of truth for what changed
   }
 
+  // --- host actions (Task 12) — turn control, dice roll, session reset -------------------------------
+
+  async function handleTurnSet(team: 'red' | 'blue' | null): Promise<string | null> {
+    const socket = socketRef.current;
+    if (!socket || !isHost) {
+      return 'Not connected — host only'; // defensive gate — guests never mutate state from the client
+    }
+    const ack = await emitWithAck<{ ok?: boolean; error?: string }>(socket, EVENTS.TURN_SET, { team }); // server validates and re-broadcasts — the glow renders from the snapshot, never client-side
+    if (!ack || !ack.ok) {
+      return ack?.error ?? 'No response from server — turn change rejected';
+    }
+    return null; // success — the re-broadcast snapshot is the source of truth for the active turn
+  }
+
+  async function handleDiceRoll(): Promise<string | null> {
+    const socket = socketRef.current;
+    if (!socket || !isHost) {
+      return 'Not connected — host only'; // defensive gate — guests never mutate state from the client
+    }
+    const ack = await emitWithAck<{ ok?: boolean; error?: string }>(socket, EVENTS.DICE_ROLL, {}); // server generates the D6 result (1–6) and appends a log entry — the client never supplies or trusts the result
+    if (!ack || !ack.ok) {
+      return ack?.error ?? 'No response from server — dice roll rejected';
+    }
+    return null; // success — the roll appears in the snapshot log, which is the source of truth
+  }
+
+  async function handleSessionReset(): Promise<string | null> {
+    const socket = socketRef.current;
+    if (!socket || !isHost) {
+      return 'Not connected — host only'; // defensive gate — only the host can start a new session (PLAN §5)
+    }
+    const ack = await emitWithAck<{ ok?: boolean; error?: string }>(socket, EVENTS.SESSION_RESET, {}); // full wipe of board + portraits + keg + turn + log; host identity and key persist server-side
+    if (!ack || !ack.ok) {
+      return ack?.error ?? 'No response from server — session reset rejected';
+    }
+    return null; // success — the re-broadcast empty snapshot is the source of truth for the wipe
+  }
+
   // --- render helpers -----------------------------------------------------------
 
   function connectionLine(): string {
@@ -382,7 +422,15 @@ export default function App() {
       </main>
 
       {isHost ? (
+        <HostControls currentTurn={snapshot?.currentTurn ?? null} onSetTurn={handleTurnSet} onRollDice={handleDiceRoll} onResetSession={handleSessionReset} /> // host-only — guests never see controls or mutate anything (PLAN §7)
+      ) : null}
+
+      {isHost ? (
         <PlayerPanel characters={snapshot?.characters ?? null} onAdd={handlePlayerAdd} onUpdate={handlePlayerUpdate} onRemove={handlePlayerRemove} /> // host-only — guests never see controls or mutate anything (PLAN §7)
+      ) : null}
+
+      {phase.kind === 'connected' ? (
+        <LogPanel entries={snapshot?.log ?? null} /> // moves + dice only — visible to host and guests alike; CRUD is never logged (Task 12 spec)
       ) : null}
 
       <footer className="status-bar">

@@ -560,3 +560,142 @@ body {
   flex-wrap: wrap;
   width: 100%;
 }
+
+/* --- Host controls (Task 12) — turn / dice / session reset; host-only ---------- */
+
+.host-controls {
+  width: min(920px, 100%);
+  background: #141414;
+  border: 1px solid #333;
+  border-radius: 8px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.host-controls__title {
+  margin: 0;
+  font-size: 1rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #ffd166;
+}
+
+.host-controls__error {
+  margin: 0;
+  padding: 8px 12px;
+  background: #2a1414;
+  border: 1px solid #e60000;
+  border-radius: 6px;
+  color: #ff9d9d;
+  font-size: 0.85rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.host-controls__group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.host-controls__label {
+  font-size: 0.85rem;
+  color: #aaa;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+/* Active turn button reflects the server's currentTurn — never invented client-side */
+.host-controls__turn--active {
+  outline: 2px solid #ffd166;
+  outline-offset: 1px;
+}
+
+.host-controls__turn--red.host-controls__turn--active {
+  background: #e60000;
+  border-color: #e60000;
+  color: #fff;
+}
+
+.host-controls__turn--blue.host-controls__turn--active {
+  background: #0038ff;
+  border-color: #0038ff;
+  color: #fff;
+}
+
+.host-controls__reset {
+  color: #ff9d9d;
+  border-color: #e60000;
+}
+
+/* --- Activity log (Task 12) — moves + dice only, bottom of the screen ---------- */
+
+.log-panel {
+  width: min(920px, 100%);
+  background: #141414;
+  border: 1px solid #333;
+  border-radius: 8px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.log-panel__title {
+  margin: 0;
+  font-size: 1rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #ffd166;
+}
+
+.log-panel__scroll {
+  max-height: 180px;
+  overflow-y: auto;
+  background: #0d0d0d;
+  border: 1px solid #222;
+  border-radius: 6px;
+  padding: 8px 10px;
+}
+
+.log-panel__empty {
+  margin: 0;
+  color: #888;
+  font-size: 0.85rem;
+}
+
+.log-panel__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.log-entry {
+  display: flex;
+  gap: 10px;
+  font-size: 0.85rem;
+  color: #ccc;
+}
+
+.log-entry--dice .log-entry__message {
+  color: #ffd166;
+  font-weight: 700;
+}
+
+.log-entry__time {
+  color: #666;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.log-entry__message {
+  overflow-wrap: anywhere;
+}

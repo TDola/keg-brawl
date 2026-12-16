@@ -1,6 +1,6 @@
 {
   "0": "package.json",
-  "1": "scripts",
+  "1": "e2e-task12.mjs",
   "2": "compilerOptions",
   "3": "Task 01 — Verify baseline tooling",
   "4": "App",

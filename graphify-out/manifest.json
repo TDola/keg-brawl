@@ -1,8 +1,8 @@
 {
   "client/src/App.tsx": {
-    "mtime": 1796922356.4906404,
-    "seen": 1796928454.3402987,
-    "ast_hash": "ca4b128bc9a9154c3a268d848abf0c6b",
+    "mtime": 1797435892.52414,
+    "seen": 1797437263.0359006,
+    "ast_hash": "d7e5038fd259e969afc89ffa9aeb0c43",
     "semantic_hash": ""
   },
   "client/src/main.tsx": {
@@ -150,15 +150,15 @@
     "semantic_hash": ""
   },
   "public/css/style.css": {
-    "mtime": 1796924608.3617525,
-    "seen": 1796928454.340342,
-    "ast_hash": "4956d0d32e4891ceabda2303a040f3d2",
+    "mtime": 1797436032.4982567,
+    "seen": 1797437263.0359635,
+    "ast_hash": "e4b1f76d515b8e36b7d8ac02722103f1",
     "semantic_hash": ""
   },
   "TASKS.md": {
-    "mtime": 1796928390.8351848,
-    "seen": 1796928454.3403714,
-    "ast_hash": "f633dcf70afa21e0501059c784d4dfe5",
+    "mtime": 1797437242.1957142,
+    "seen": 1797437263.036006,
+    "ast_hash": "25014426490b453ed6e285e874774c12",
     "semantic_hash": ""
   },
   "tasks/01-verify-baseline.md": {
@@ -228,9 +228,9 @@
     "semantic_hash": ""
   },
   "tasks/12-client-turn-dice-log.md": {
-    "mtime": 1795982107.1778462,
-    "seen": 1795983407.2760198,
-    "ast_hash": "5f0597e6aea8d7b07b72acde8bfbf3d8",
+    "mtime": 1797437242.1967142,
+    "seen": 1797437263.0360568,
+    "ast_hash": "eaa358310f0cb7038b62494bb7ad2d55",
     "semantic_hash": ""
   },
   "tasks/13-client-export-import.md": {
@@ -339,6 +339,24 @@
     "mtime": 1796920083.1741502,
     "seen": 1796928454.340324,
     "ast_hash": "8845c4bc94136d4dbdfc1e0b9b07e982",
+    "semantic_hash": ""
+  },
+  "client/src/components/HostControls.tsx": {
+    "mtime": 1797435724.8135943,
+    "seen": 1797437263.0359194,
+    "ast_hash": "1c35d725b10f035040de2e841cc9c99b",
+    "semantic_hash": ""
+  },
+  "client/src/components/LogPanel.tsx": {
+    "mtime": 1797435724.8205943,
+    "seen": 1797437263.035928,
+    "ast_hash": "c2a40573258c4d2a2b29d408fc05dc4a",
+    "semantic_hash": ""
+  },
+  "scripts/e2e-task12.mjs": {
+    "mtime": 1797437103.5494764,
+    "seen": 1797437263.0359662,
+    "ast_hash": "44ddad055a88c002b3a4965cbe14fc6e",
     "semantic_hash": ""
   },
   "package-lock.json": {
