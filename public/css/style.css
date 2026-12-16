@@ -699,3 +699,74 @@ body {
 .log-entry__message {
   overflow-wrap: anywhere;
 }
+
+/* --- Export / import (Task 13) — export anyone, import host-only; over socket events ---------- */
+
+.export-import {
+  width: min(920px, 100%);
+  background: #141414;
+  border: 1px solid #333;
+  border-radius: 8px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.export-import__title {
+  margin: 0;
+  font-size: 1rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #ffd166;
+}
+
+.export-import__notice {
+  margin: 0;
+  padding: 8px 12px;
+  background: #14240f;
+  border: 1px solid #2e7d32;
+  border-radius: 6px;
+  color: #a5d6a7;
+  font-size: 0.85rem;
+}
+
+.export-import__group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.export-import__label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.export-import__label {
+  font-size: 0.85rem;
+  color: #aaa;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.export-import__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.export-import__textarea {
+  width: 100%;
+  background: #0d0d0d;
+  color: #ccc;
+  border: 1px solid #222;
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.8rem;
+  resize: vertical;
+  overflow-wrap: anywhere;
+}

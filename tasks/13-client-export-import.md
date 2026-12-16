@@ -1,6 +1,6 @@
 # Task 13 — Client export/import UI
 
-**Status:** pending · **Depends on:** Tasks 08–09 (client shell + session flow); server must support `export:request` / `import:submit` (Task 06)
+**Status:** done · **Depends on:** Tasks 08–09 (client shell + session flow); server must support `export:request` / `import:submit` (Task 06)
 
 ## Goal
 Implement the export text area (anyone can copy it out) and the host-only import paste-in. Transport is over socket events — no other HTTP calls from the browser.

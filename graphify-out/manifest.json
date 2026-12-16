@@ -1,8 +1,8 @@
 {
   "client/src/App.tsx": {
-    "mtime": 1797435892.52414,
-    "seen": 1797437263.0359006,
-    "ast_hash": "d7e5038fd259e969afc89ffa9aeb0c43",
+    "mtime": 1797438540.1321464,
+    "seen": 1797438992.7190316,
+    "ast_hash": "eb2072e379e16c83e601266a2f08ee8b",
     "semantic_hash": ""
   },
   "client/src/main.tsx": {
@@ -78,9 +78,9 @@
     "semantic_hash": ""
   },
   "client/AGENTS.md": {
-    "mtime": 1796418002.0458138,
-    "seen": 1796912050.9668078,
-    "ast_hash": "f75a572ff76268377b8f7526c2b14554",
+    "mtime": 1797438969.8428178,
+    "seen": 1797438992.7191432,
+    "ast_hash": "bab58fb8b2fa31d80c82d9302be68e95",
     "semantic_hash": ""
   },
   "public/AGENTS.md": {
@@ -150,15 +150,15 @@
     "semantic_hash": ""
   },
   "public/css/style.css": {
-    "mtime": 1797436032.4982567,
-    "seen": 1797437263.0359635,
-    "ast_hash": "e4b1f76d515b8e36b7d8ac02722103f1",
+    "mtime": 1797438592.1281288,
+    "seen": 1797438992.7190967,
+    "ast_hash": "00fac21c6c5b16d97065beba19b43011",
     "semantic_hash": ""
   },
   "TASKS.md": {
-    "mtime": 1797437242.1957142,
-    "seen": 1797437263.036006,
-    "ast_hash": "25014426490b453ed6e285e874774c12",
+    "mtime": 1797438969.8428178,
+    "seen": 1797438992.719141,
+    "ast_hash": "497cbbe170602f70d2937e6c34534b46",
     "semantic_hash": ""
   },
   "tasks/01-verify-baseline.md": {
@@ -234,9 +234,9 @@
     "semantic_hash": ""
   },
   "tasks/13-client-export-import.md": {
-    "mtime": 1795982576.3252692,
-    "seen": 1795983407.2760236,
-    "ast_hash": "08e2f4fce3854403c24ce884cdbc85df",
+    "mtime": 1797438990.9954116,
+    "seen": 1797438992.719194,
+    "ast_hash": "24781861282873c5ae59cd253438f372",
     "semantic_hash": ""
   },
   "tasks/14-e2e-test.md": {
@@ -357,6 +357,18 @@
     "mtime": 1797437103.5494764,
     "seen": 1797437263.0359662,
     "ast_hash": "44ddad055a88c002b3a4965cbe14fc6e",
+    "semantic_hash": ""
+  },
+  "client/src/components/ExportImportPanel.tsx": {
+    "mtime": 1797438638.827215,
+    "seen": 1797438992.71905,
+    "ast_hash": "e311283eb6be025d893f2ce1223a0f30",
+    "semantic_hash": ""
+  },
+  "scripts/e2e-task13.mjs": {
+    "mtime": 1797438848.5521474,
+    "seen": 1797438992.7191017,
+    "ast_hash": "546955721e4175c22334ed0d3c13b79c",
     "semantic_hash": ""
   },
   "package-lock.json": {

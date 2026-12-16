@@ -14,6 +14,7 @@ import PlayerPanel from './components/PlayerPanel.tsx';
 import type { PlayerAddInput, PlayerUpdateInput } from './components/PlayerPanel.tsx';
 import HostControls from './components/HostControls.tsx';
 import LogPanel from './components/LogPanel.tsx';
+import ExportImportPanel from './components/ExportImportPanel.tsx';
 
 const PROBE_TIMEOUT_MS = 3000; // same-origin probe backstop — external hosting fails fast via connect_error (PLAN §2 #1)
 const CONNECT_TIMEOUT_MS = 10000; // external target — surface failures in ~10s instead of the default 20s
@@ -53,6 +54,7 @@ export default function App() {
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null); // rendered by BoardGrid (Task 10) and later tasks — never invented client-side (PLAN §7)
   const [sessionError, setSessionError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null); // host-only feedback for rejected drops (Task 10) — cleared on the next drop or by dismiss
+  const [exportString, setExportString] = useState<string | null>(null); // base64 export string from the server (export:request) — never invented client-side (Task 13)
   const [isConnected, setIsConnected] = useState(false);
   const socketRef = useRef<Socket | null>(null);
   const targetUrlRef = useRef<string>(''); // display-only — the URL we connected to (never invented client-side)
@@ -214,6 +216,7 @@ export default function App() {
     teardownSocket();
     setSnapshot(null);
     setSessionError(null);
+    setExportString(null); // stale export from the old server must not linger (Task 13)
     setIsConnected(false);
     setPhase({ kind: 'prompt' }); // user explicitly chose to re-enter the target — never auto-probe again
   }
@@ -329,6 +332,33 @@ export default function App() {
     return null; // success — the re-broadcast empty snapshot is the source of truth for the wipe
   }
 
+  // --- export / import over socket events (Task 13; PLAN §8) -------------------------
+
+  async function handleExportRequest(): Promise<string | null> {
+    const socket = socketRef.current;
+    if (!socket) {
+      return 'Not connected'; // defensive gate — export requires a live socket
+    }
+    const ack = await emitWithAck<{ ok?: boolean; data?: string; error?: string }>(socket, EVENTS.EXPORT_REQUEST, {}); // anyone may export — no host gate server-side (PLAN §8/§12 #13)
+    if (!ack || !ack.ok || typeof ack.data !== 'string') {
+      return ack?.error ?? 'No response from server — export failed';
+    }
+    setExportString(ack.data); // server truth only — the string contains characters, keg, turn and log, but never the session key
+    return null;
+  }
+
+  async function handleImportSubmit(data: string): Promise<string | null> {
+    const socket = socketRef.current;
+    if (!socket || !isHost) {
+      return 'Not connected — host only'; // defensive gate — only the host can import (PLAN §8)
+    }
+    const ack = await emitWithAck<{ ok?: boolean; error?: string }>(socket, EVENTS.IMPORT_SUBMIT, { data }); // server decodes + validates; on success the state is replaced atomically and re-broadcast
+    if (!ack || !ack.ok) {
+      return ack?.error ?? 'No response from server — import rejected';
+    }
+    return null; // success — the re-broadcast snapshot is the source of truth for the new board
+  }
+
   // --- render helpers -----------------------------------------------------------
 
   function connectionLine(): string {
@@ -427,6 +457,10 @@ export default function App() {
 
       {isHost ? (
         <PlayerPanel characters={snapshot?.characters ?? null} onAdd={handlePlayerAdd} onUpdate={handlePlayerUpdate} onRemove={handlePlayerRemove} /> // host-only — guests never see controls or mutate anything (PLAN §7)
+      ) : null}
+
+      {phase.kind === 'connected' ? (
+        <ExportImportPanel exportString={exportString} isHost={isHost} onExportRequest={handleExportRequest} onImportSubmit={handleImportSubmit} /> // export is available to anyone connected; import controls render host-only (PLAN §8)
       ) : null}
 
       {phase.kind === 'connected' ? (
